@@ -1,0 +1,57 @@
+{
+  "baselineVersion": 1,
+  "visual": {
+    "trail": {
+      "visualRegressionBaselineReportVersion": 1,
+      "scene": "v2-mini-trail",
+      "tick": 0,
+      "viewport": { "width": 160, "height": 96 },
+      "renderSnapshotVersion": 1,
+      "svgVersion": 1,
+      "hashAlgorithm": "sha256",
+      "snapshotHash": "95662e72ff92103807bd23e393e7bfcf14f295dbd7a5ce5c49164d74de29bfa1",
+      "svgHash": "c3113080fa51f2b680f335d7c9e32d7e7f1b038322a4428f635ad031c0233c41",
+      "drawCallCount": 17,
+      "drawCallsByKind": { "rect": 16, "sprite": 1 },
+      "layers": [
+        { "layer": -10, "count": 15 },
+        { "layer": 0, "count": 1 },
+        { "layer": 10, "count": 1 }
+      ],
+      "uniqueSpriteAssetIds": ["player.sprite"]
+    },
+    "grove": {
+      "visualRegressionBaselineReportVersion": 1,
+      "scene": "v2-mini-grove",
+      "tick": 0,
+      "viewport": { "width": 160, "height": 96 },
+      "renderSnapshotVersion": 1,
+      "svgVersion": 1,
+      "hashAlgorithm": "sha256",
+      "snapshotHash": "8329096a41f12f19c1113a960dff72dd811d8c2c48da320dbc638694af3cf65e",
+      "svgHash": "60b293a9e8c15e73f4849a95d607302eb266127e9a76d030de771468b046fe82",
+      "drawCallCount": 17,
+      "drawCallsByKind": { "rect": 16, "sprite": 1 },
+      "layers": [
+        { "layer": -10, "count": 15 },
+        { "layer": 0, "count": 1 },
+        { "layer": 10, "count": 1 }
+      ],
+      "uniqueSpriteAssetIds": ["player.sprite"]
+    }
+  },
+  "asset": {
+    "player.sprite": {
+      "sizeBytes": 109,
+      "sha256": "4d8d4e22359f2831b8eefd42c658b835af76a5cfe4317264b20df8cea4638da9"
+    }
+  },
+  "export": {
+    "gameExportVersion": 1,
+    "gameId": "lantern-trail",
+    "scenes": ["trail", "grove"],
+    "embeddedAssetCount": 2,
+    "sizeBytes": 20218,
+    "htmlHash": "d26379737a4ae558d2c92e1057508c55cb00a0861ed3f66dd2270eb17465a046"
+  }
+}

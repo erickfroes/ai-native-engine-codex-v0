@@ -1,8 +1,51 @@
-# AI-Native Engine for Codex - V1 Small 2D
+# AI-Native Engine para Codex
+
+## Jogar Farol Abissal
+
+Abra `Farol-Abissal.html` diretamente no navegador. Conduza Nina pelas duas zonas, recolha três luzes em cada uma e alcance o farol antes de acabar o oxigênio. Use setas, WASD, botões ou deslize sobre o mapa. Desfazer recupera o último passo da etapa. Salvar grava neste navegador, sujeito à disponibilidade de armazenamento local. Volte ao menu e escolha Continuar para retomar.
+
+Recrie o HTML com `npm run build:farol`. Rode `node --test games/farol-abissal/rules.test.mjs` e `npm run smoke:farol` (Chrome instalado). O [registro da matriz](docs/V2_REGRESSION_MATRIX.md) delimita o que a sessão V2 e a camada do jogo verificam.
+
+**V1 2D com checkpoint, V2 em desenvolvimento.** O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) liga cada versão a um jogo de referência, riscos e critérios de saída. O [guia de integração com Codex](docs/CODEX_ENGINE_INTEGRATION.md) cobre configuração, testes, autoria e a futura distribuição do projeto. 3D e produção AAA permanecem objetivos de longo prazo.
 
 Este repositorio fechou as Metas 1 e 2 e possui um slice V1 Small 2D release-checkpointed para gameplay basico, export HTML simples e templates copiar-e-adaptar.
 
 A simulacao canonica continua headless. A camada visual atual transforma cenas validadas em snapshots e demos HTML autocontidas para inspecao, smoke e automacao com Codex.
+
+## Continuidade apos a auditoria
+
+**State Integrity Hardening v1 (H01)** preserva chaves JSON proprias em estado, snapshots e checksum, mantendo os bytes/hashes dos payloads comuns. **Schema Coverage Hardening v1 (H03)** aplica os recursos usados pelos schemas publicados e rejeita keywords desconhecidas. **Systems Registry Own-Key Hardening v1 (H02)** rejeita nomes herdados como systems, preservando os tres systems registrados e suas fases. **Scene Strict Validation Hardening v1 (H04A)** oferece validacao estrita opt-in com report versionado em runtime, CLI e MCP, mantendo o preflight V1. **MCP Input Schema Enforcement v1 (H04B)** valida os argumentos das tools antes do despacho. **Audio Browser Preview Hardening Matrix v1 (H05)** fecha a matriz de regressao e o reset de animacao com verificacao real no Chrome. **Export Asset Read Sharing v1 (H06)** compartilha leituras concorrentes por asset numa materializacao do export portatil, preservando o HTML. **CI Quality Gate v1 (H07)** configura `npm test` e `npm run validate:scenes` em [GitHub Actions](.github/workflows/ci.yml) com Node 24; a execucao hospedada ainda depende de push/PR. **Save Atomicity and Locale Investigation (H08)** preserva o save anterior em falha antes do commit e estabiliza a assinatura de replay entre locales. **Jogo V2 pequeno integrado (H09)** entrega Lantern Trail com duas cenas, transicao, save/load e HTML portatil verificado em Chrome real. A matriz de regressao V2 do jogo e o [guia Codex-first de adaptacao](docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md) estao concluidos. A [auditoria de saida da Meta 4](docs/V2_META4_EXIT_AUDIT.md) manteve os criterios gerais abertos; a divergencia pack↔marcador nela reproduzida foi corrigida no loader H09. A [prova Codex-first com prefab e bloqueio existente](docs/V2_CODEX_PREFAB_AUTHORING_PROOF.md) adiciona uma fixture independente validada por MCP/CLI e loop, sem integrar o pack H09. O [plano de correcoes](docs/ENGINE_HARDENING_PLAN.md) registra evidencias e as demais pendencias; o [handoff](docs/CODEX_HANDOFF.md) registra os gates dos slices.
+
+O [catálogo do projeto](docs/ENGINE_SKILLS_PACKAGE.md) reúne 19 skills locais. O plugin opcional oferece `engine-bootstrap` e `engine-playtest`. O servidor MCP local expõe 46 ferramentas. O [registro de avaliação](docs/ENGINE_SKILLS_EVALUATION.md) separa descoberta, seleção e comportamento.
+
+Para executar o jogo H09: `node engine/runtime/src/cli.mjs export-v2-game scenes/v2-mini/v2-mini.game-pack.json --out tmp/lantern-trail.html --json`; abra o HTML gerado ou rode `npm run smoke:h09:browser`. O contrato e os comandos de save/CLI/MCP estao em [Jogo V2 pequeno integrado](docs/V2_INTEGRATED_GAME_H09.md).
+
+A [matriz de regressao V2](docs/V2_REGRESSION_MATRIX.md) fixa baselines separados para Lantern Trail e o corredor autorado. No H09, cobre cenas, PNG, HTML, saves/inputs invalidos e custo local do export. No corredor, cobre visual estrutural, prefab/origem e blocking; execute `node --test engine/runtime/test/v2-regression-matrix.test.mjs engine/runtime/test/v2-authoring-regression-matrix.test.mjs`. `npm run smoke:h09:browser` e `npm run bench:v2:export` continuam evidencias especificas do jogo H09.
+
+Para adaptar o exemplo, siga o [guia Codex-first do Lantern Trail](docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md). O teste executavel cria uma variante do pack sem alterar a fixture original: `node --test engine/runtime/test/v2-game-adaptation-guide.integration.test.mjs`.
+
+Para reproduzir autoria de cena com prefab e bloqueio de movimento existente, siga a [prova Codex-first](docs/V2_CODEX_PREFAB_AUTHORING_PROOF.md): `node --test engine/runtime/test/codex-prefab-authoring-proof.integration.test.mjs`.
+
+A [prova Codex-first repetivel](docs/V2_REPEATABLE_AUTHORING_PROOF.md) partiu de um segundo brief, usou a skill `author-prefab-gameplay` e demonstrou portao fechado/aberto por override com efeito medido em MCP/CLI/loop. Com a [reavaliacao focal](docs/V2_META4_AUTHORING_REASSESSMENT.md), ela fecha o criterio de autoria da Meta 4 no escopo declarativo. A matriz da segunda fixture esta fixada e sua [interacao no Chrome real](docs/V2_AUTHORING_BROWSER_VERIFICATION.md) passou em cinco casos, com input, blocking, Canvas/fallback, reset e foco: `npm run smoke:authoring:browser`. Jogo integrado em escopo de producao e matriz ampla continuam abertos.
+
+## Skills e continuidade
+
+`.agents/skills/` e a fonte canonica dos workflows locais; nao exige instalar pacote npm, copiar para a pasta global ou instalar o plugin. O [catalogo](docs/ENGINE_SKILLS_PACKAGE.md) lista quando usar cada skill e seus limites, fontes OpenAI/skills.sh e convencao de metadados. Nenhum pack externo foi instalado, copiado ou publicado nesta ampliacao.
+
+```text
+$continue-engine-slice → domínio → $review-engine-slice → $close-engine-slice → convite
+```
+
+`npm run codex:progress` confere o diário do [handoff](docs/CODEX_HANDOFF.md) e seleciona trabalho elegível. `continue-engine-slice` retoma a linha vigente. `close-engine-slice` encerra o pacote autorizado e oferece a próxima chamada. Veja a [estratégia](docs/CODEX_SUBAGENT_STRATEGY.md) e os [limites de concorrência dos saves](docs/STATE_SNAPSHOT_V1.md).
+
+```bash
+npm run validate:skills -- --json
+npm run skills:next -- --json
+```
+
+O primeiro comando verifica a estrutura das skills. O segundo apenas lê a recomendação. Para revisar um diff sem editar, use `$review-engine-slice`. Para avaliar os critérios de uma versão inteira, use `$audit-engine-readiness`.
+
+Na raiz, rode `npm run verify:codex` para validar o servidor stdio e o roteiro do jogo. Com a CLI do Codex instalada, `npm run verify:codex:host` confere se o cliente detecta as skills e o catálogo MCP com transporte explícito. Consulte os [limites dessa prova](docs/CODEX_ENGINE_INTEGRATION.md).
 
 ## Roadmap progressivo
 
@@ -81,11 +124,15 @@ Importante: o bloqueio de movimento e tile collision continuam opt-in. O `run-lo
 
 A Meta 3 ja adiciona `collision.bounds`, blocking opt-in, Playable Save/Load Lite, Simple HTML Export v1, Game Templates v1, o V1 Small 2D Game Creation Guide / Codex package e o V1 Small 2D Release Checkpoint. Os primeiros incrementos pos-checkpoint iniciam V2 de forma pequena com Audio Lite v1, `Audio Event Bank Manifest v1` report-only com cena/manifesto publicos para bancos e eventos pequenos, Sprite Animation v1 diagnostico consumido de forma visual opt-in na Browser Demo para sprites asset-backed e Portable HTML Export v2 com assets inline e `Sprite Animation v1` no export portatil.
 
-Prefab System v1 agora inicia V2 com resolucao minima de `entity.prefab` por arquivo local, report diagnostico cross-interface e `Prefab Usage Report v2` com rastreabilidade por path/origem/override sem nested prefab. `entity.prefab` continua relativo a cena, exige alvo `.prefab.json` e rejeita URL, traversal e paths absolutos/UNC; Render SVG, SVG Demo HTML, Canvas2D Demo, Simple HTML Export e Portable HTML Export tambem falham de forma previsivel nesses casos. UI System v1 agora adiciona `ui.screen` declarativo com arvore de widgets, report cross-interface, consumo visual opt-in na Browser Demo/export por overlay passivo e uma fixture publica de telas pequenas em `scenes/ui-production-screens.scene.json`, preservando HUD Lite como diagnostico local. `UiNavigationFocusReport v1` deriva foco/navegacao sequencial report-only de `UiSystemReport v1` em runtime/CLI/MCP, sem mutar `ui.screen`, Browser Demo/export, `RenderSnapshot v1`, loop, replay ou savegame. `UiActionSemanticsReport v1` agora adiciona `ui.action.semantics` opt-in co-localizado com `ui.screen`, com `initialFocusWidgetId` e `actions[]` autorados, fixture publica em `scenes/ui-action-semantics.scene.json` e runtime/CLI/MCP alinhados, preservando `UiNavigationFocusReport v1` como heuristica derivada e mantendo Browser Demo/export passivos. `UiLocalScreenStateReport v1` agora explicita estado local minimo de telas em runtime/CLI/MCP como report opt-in e report-only, derivado de `UiSystemReport v1`, `UiNavigationFocusReport v1` e `UiActionSemanticsReport v1`, sem novo componente de cena, sem mutar os contratos anteriores e sem consumo no Browser Demo/export. `UiInputStepReport v1` agora fecha o primeiro passo local de navegacao/ativacao de UI como report opt-in, derivado de `InputIntent v1`, `UiActionSemanticsReport v1` e `UiLocalScreenStateReport v1`, ainda sem consumo interativo naquele slice. `UiExplicitInput v1` e `UiExplicitInputStepReport v1` agora separam input UI explicito (`navigate`/`activate`) de `InputIntent v1`, com runtime/CLI/MCP e fixtures proprias em `fixtures/ui-input/`. Browser UI Input Preview v1 agora consome essas actions de UI so na Browser Demo com `--ui-system --ui-input-preview`, mantendo exports passivos e sem tocar loop, replay, savegame ou `RenderSnapshot v1`. `AssetManifestValidationReport v1` agora expoe validacao direta minima de manifesto em runtime/CLI/MCP com erro previsivel para arquivo ausente e JSON malformado, sem mutar `RenderSnapshot v1`. `VisualRegressionBaselineReport v1` fecha uma linha minima de regressao visual estrutural por hashes de `RenderSnapshot v1` e `Render SVG v1`, sem pixel-diff obrigatorio. `SceneTransitionReport v1` fecha o primeiro slice multi-cena por dois paths explicitos em runtime/CLI/MCP. `Scene Composition Manifest v1` fecha a composicao multi-cena minima por manifesto externo com `entryScene` e refs explicitas. `PathfindingGridReport v1` fecha a primeira superficie de navegacao report-only por grid, derivada de `tile.layer` e `collision.bounds`, sem mutar `Scene Document v1`, `SceneValidationReport v1`, loop, render, Browser Demo, exports ou savegame. `AtlasMaterialManifestReport v1` fecha o primeiro contrato atlas/material, ancorado em `Asset Manifest v1`, com regioes, materiais e bindings sprite/tile validados em runtime/CLI/MCP; Browser Demo e Portable HTML Export v2 agora consomem sprites atlas-backed por `visual.sprite.fields.atlasBindingId` opt-in, com sideband `metadata.atlasMaterial` versionado/hash, sem mutar `RenderSnapshot v1`.
+Prefab System v1 agora inicia V2 com resolucao minima de `entity.prefab` por arquivo local, report diagnostico cross-interface e `Prefab Usage Report v2` com rastreabilidade por path/origem/override sem nested prefab. `entity.prefab` continua relativo a cena, exige alvo `.prefab.json` e rejeita URL, traversal e paths absolutos/UNC; Render SVG, SVG Demo HTML, Canvas2D Demo, Simple HTML Export e Portable HTML Export tambem falham de forma previsivel nesses casos. UI System v1 agora adiciona `ui.screen` declarativo com arvore de widgets, report cross-interface, consumo visual opt-in na Browser Demo/export por overlay passivo e uma fixture publica de telas pequenas em `scenes/ui-production-screens.scene.json`, preservando HUD Lite como diagnostico local. `UiNavigationFocusReport v1` deriva foco/navegacao sequencial report-only de `UiSystemReport v1` em runtime/CLI/MCP, sem mutar `ui.screen`, Browser Demo/export, `RenderSnapshot v1`, loop, replay ou savegame. `UiActionSemanticsReport v1` agora adiciona `ui.action.semantics` opt-in co-localizado com `ui.screen`, com `initialFocusWidgetId` e `actions[]` autorados, fixture publica em `scenes/ui-action-semantics.scene.json` e runtime/CLI/MCP alinhados, preservando `UiNavigationFocusReport v1` como heuristica derivada e mantendo Browser Demo/export passivos. `UiLocalScreenStateReport v1` agora explicita estado local minimo de telas em runtime/CLI/MCP como report opt-in e report-only, derivado de `UiSystemReport v1`, `UiNavigationFocusReport v1` e `UiActionSemanticsReport v1`, sem novo componente de cena, sem mutar os contratos anteriores e sem consumo no Browser Demo/export. `UiInputStepReport v1` agora fecha o primeiro passo local de navegacao/ativacao de UI como report opt-in, derivado de `InputIntent v1`, `UiActionSemanticsReport v1` e `UiLocalScreenStateReport v1`, ainda sem consumo interativo naquele slice. `UiExplicitInput v1` e `UiExplicitInputStepReport v1` agora separam input UI explicito (`navigate`/`activate`) de `InputIntent v1`, com runtime/CLI/MCP e fixtures proprias em `fixtures/ui-input/`. Browser UI Input Preview v1 agora consome essas actions de UI so na Browser Demo com `--ui-system --ui-input-preview`, mantendo exports passivos e sem tocar loop, replay, savegame ou `RenderSnapshot v1`. Audio Browser Preview v1 agora consome `AudioEventBankReport v1` so na Browser Demo com `--audio-event-bank`, cues locais browser-only para seis eventos pequenos, budget de HTML guardado e exports ainda passivos. `AssetManifestValidationReport v1` agora expoe validacao direta minima de manifesto em runtime/CLI/MCP com erro previsivel para arquivo ausente e JSON malformado, sem mutar `RenderSnapshot v1`. `VisualRegressionBaselineReport v1` fecha uma linha minima de regressao visual estrutural por hashes de `RenderSnapshot v1` e `Render SVG v1`, sem pixel-diff obrigatorio. `SceneTransitionReport v1` fecha o primeiro slice multi-cena por dois paths explicitos em runtime/CLI/MCP. `Scene Composition Manifest v1` fecha a composicao multi-cena minima por manifesto externo com `entryScene` e refs explicitas. `PathfindingGridReport v1` fecha a primeira superficie de navegacao report-only por grid, derivada de `tile.layer` e `collision.bounds`, sem mutar `Scene Document v1`, `SceneValidationReport v1`, loop, render, Browser Demo, exports ou savegame. `AtlasMaterialManifestReport v1` fecha o primeiro contrato atlas/material, ancorado em `Asset Manifest v1`, com regioes, materiais e bindings sprite/tile validados em runtime/CLI/MCP; Browser Demo e Portable HTML Export v2 agora consomem sprites atlas-backed por `visual.sprite.fields.atlasBindingId` opt-in, com sideband `metadata.atlasMaterial` versionado/hash, sem mutar `RenderSnapshot v1`.
 
 ## Comandos CLI principais
 
+- `run-v2-game` executa as ações do pack H09 com save opcional.
+- `export-v2-game` gera o jogo H09 em HTML portátil.
+
 - `validate-scene`: valida preflight minimo de cena para `SceneValidationReport v1` (arquivo/JSON e systems conhecidos)
+- `validate-scene-strict`: valida schema, systems, invariantes e prefab com `SceneStrictValidationReport v1` opt-in
 - `validate-asset-manifest`: valida um arquivo `Asset Manifest v1` diretamente
 - `inspect-atlas-material-manifest`: inspeciona um manifesto atlas/material ancorado em `Asset Manifest v1`
 - `validate-input-intent`: valida InputIntent v1
@@ -122,12 +169,16 @@ Prefab System v1 agora inicia V2 com resolucao minima de `entity.prefab` por arq
 - `render-svg`: gera SVG textual deterministico
 - `render-svg-demo`: gera HTML estatico com SVG inline
 - `render-canvas-demo`: gera HTML estatico com Canvas 2D e sprite loading local opt-in via `--asset-manifest`
-- `render-browser-demo`: gera HTML interativo minimo com Canvas 2D, teclado local, fallback de sprites, blocking local opt-in, HUD Lite opt-in, Playable Save/Load Lite opt-in, Audio Lite opt-in, Sprite Animation opt-in, UI System opt-in e Browser UI Input Preview opt-in
+- `render-browser-demo`: gera HTML interativo minimo com Canvas 2D, teclado local, fallback de sprites, blocking local opt-in, HUD Lite opt-in, Playable Save/Load Lite opt-in, Audio Lite opt-in, Audio Browser Preview opt-in via `--audio-event-bank`, Sprite Animation opt-in, UI System opt-in e Browser UI Input Preview opt-in
 - `export-html-game`: escreve um HTML jogavel autocontido com opcoes da Browser Demo, incluindo Audio Lite e UI System opt-in
 
 ## Tools MCP principais
 
+- `run_v2_game`
+- `export_v2_game`
+
 - `validate_scene`
+- `validate_scene_strict`
 - `validate_asset_manifest`
 - `inspect_atlas_material_manifest`
 - `validate_input_intent`
@@ -240,6 +291,9 @@ node ./engine/runtime/src/cli.mjs render-browser-demo ./engine/runtime/test/fixt
 # inspecionar manifesto publico de bancos/eventos de audio
 node ./engine/runtime/src/cli.mjs inspect-audio-event-bank ./scenes/audio-game-feedback.audio-event-bank.json --json
 
+# gerar Browser Playable Demo com Audio Browser Preview v1 local opt-in
+node ./engine/runtime/src/cli.mjs render-browser-demo ./scenes/audio-game-feedback.scene.json --audio-event-bank ./scenes/audio-game-feedback.audio-event-bank.json --out ./tmp/audio-browser-preview.html --json
+
 # inspecionar UI System v1 declarativo
 node ./engine/runtime/src/cli.mjs inspect-ui-system ./scenes/ui-production-screens.scene.json --json
 
@@ -327,13 +381,14 @@ npm run smoke
 - `docs/UI_REGRESSION_MATRIX_V1.md`: matriz curta de regressao para input UI local e passividade de Browser Demo/export
 - `docs/BROWSER_UI_INPUT_PREVIEW_V1.md`: contrato do preview local opt-in de input UI na Browser Demo
 - `docs/BROWSER_UI_INPUT_PREVIEW_HARDENING_MATRIX_V1.md`: matriz de hardening do preview local de input UI
+- `docs/BROWSER_AUDIO_PREVIEW_V1.md`: contrato do preview local opt-in de bancos/eventos de audio na Browser Demo
 - `docs/GAME_TEMPLATES_V1.md`: templates V1 Small 2D copiar-e-adaptar
 - `docs/AUDIO_LITE_V1.md`: contrato de Audio Lite v1 diagnostico
 - `docs/AUDIO_EVENT_BANK_MANIFEST_V1.md`: contrato report-only de bancos/eventos pequenos acima de `Audio Lite v1`
 - `docs/AUDIO_EVENT_BANK_TEST_MATRIX_V1.md`: matriz curta de runtime/CLI/MCP para o manifesto de bancos/eventos
 - `docs/SPRITE_ANIMATION_V1.md`: contrato de Sprite Animation v1 diagnostico e consumo visual opt-in na Browser Demo
 - `docs/PORTABLE_HTML_EXPORT_V2.md`: contrato do export portatil v2 com assets inline e Sprite Animation opt-in
-- `docs/V2_GAP_AUDIT.md`: auditoria curta das lacunas V2 e proximo pacote recomendado
+- `docs/V2_GAP_AUDIT.md`: auditoria historica das lacunas V2; continuidade vigente no handoff
 - `docs/V1_SMALL_2D_GAME_CREATION_GUIDE.md`: fluxo Codex-first para criar um jogo pequeno 2D
 - `docs/V1_SMALL_2D_GAME_CREATION_CHECKLIST.md`: checklist de validacao para jogos criados a partir dos templates
 - `docs/codex-packages/V1_SMALL_2D_CREATE_GAME_PACKAGE.md`: pacote de prompt para Codex

@@ -1,3 +1,4 @@
+import { renderMetadataBlock } from './render-metadata-block.mjs';
 export const CANVAS_2D_DEMO_VERSION = 1;
 
 function assertObject(value, name) {
@@ -49,26 +50,6 @@ function normalizeMetadataEntries(metadata) {
   return Object.entries(metadata)
     .sort(([leftKey], [rightKey]) => leftKey.localeCompare(rightKey))
     .map(([key, value]) => [escapeHtml(key), escapeHtml(value)]);
-}
-
-function renderMetadataBlock(entries) {
-  if (entries.length === 0) {
-    return '';
-  }
-
-  const lines = [
-    '    <dl class="meta">'
-  ];
-
-  for (const [key, value] of entries) {
-    lines.push('      <div>');
-    lines.push(`        <dt>${key}</dt>`);
-    lines.push(`        <dd>${value}</dd>`);
-    lines.push('      </div>');
-  }
-
-  lines.push('    </dl>');
-  return `${lines.join('\n')}\n`;
 }
 
 function normalizeRectDrawCall(drawCall, index) {

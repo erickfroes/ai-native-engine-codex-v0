@@ -1,23 +1,31 @@
 ---
 name: add-networked-entity
-description: Use esta skill quando a tarefa pedir uma nova entidade replicada em rede, uma mecânica com authority de servidor, snapshots, mensagens versionadas ou sincronização cliente-servidor.
+description: Evoluir entidades replicadas, mensagens e snapshots de rede versionados. Use para contratos de replicacao; nao para snapshot local nem para presumir transporte multiplayer existente.
 ---
 
-Objetivo: adicionar uma entidade ou feature de rede sem quebrar contratos.
+# Evoluir o contrato de replicacao
 
-Passos:
+O runtime oferece `world.snapshot` e replay deterministico, nao transporte
+multiplayer ou servidor autoritativo operacional. Confira `docs/module-contracts.md`
+e `ROADMAP.md`. Se o pedido exigir sincronizacao real, delimite primeiro o novo
+contrato e o gate autorizado; snapshot valido nao prova cliente/servidor rodando.
 
-1. Defina a authority da entidade.
-2. Declare quais componentes replicam e quais são locais.
-3. Defina ou atualize mensagens com `opcode`, `version`, `direction` e `payload`.
-4. Verifique se a serialização é estável.
-5. Crie simulação mínima cliente/servidor ou replay compatível.
-6. Atualize validação de contratos de rede.
-7. Documente qualquer migração ou incompatibilidade de protocolo.
+Defina authority pretendida e quais componentes sao replicados/locais. Ao alterar
+uma mensagem, mantenha `opcode`, `version`, `direction`, `reliability` e `payload`
+explicitos conforme `schemas/net_message.schema.json`; documente incompatibilidade
+antes de mudar um protocolo existente.
 
-Checklist final:
+Use MCP `validate_scene` antes de editar a cena base e validacao estrita depois.
+Confira a exigencia de `networking.replication` para componentes replicados.
+Inspecione `engine/runtime/src/network/world-snapshot.mjs` e teste apenas os
+consumidores afetados. IDs usam ordenacao ordinal; nao introduza `localeCompare`
+nem side effects de rede no renderer/UI.
 
-- direction e version estão explícitos
-- payload é mínimo e claro
-- entidade consegue ser validada em simulação
-- não há lógica de rede escondida no renderer ou na UI
+Compare snapshots e `run-replay`/`run_replay` com ticks/seed iguais; cubra dados
+replicados, exclusao de componentes locais e schema da mensagem. Use
+`emit_world_snapshot` quando conectado para conferir paridade. Simulacao
+cliente/servidor entra apenas quando houver implementacao e escopo para ela;
+nao invente uma tool para satisfazer esta skill.
+
+Registre bytes/hashes, direcao e limites observados; feche a entrega autorizada
+com [close-engine-slice](../close-engine-slice/SKILL.md).

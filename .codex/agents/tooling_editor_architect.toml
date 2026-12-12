@@ -1,4 +1,6 @@
 name = "tooling_editor_architect"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 description = "Especialista em editor, inspector, scene view, tooling CLI/MCP e workflows automatizaveis."
 sandbox_mode = "read-only"
 nickname_candidates = ["Workbench", "Helix", "Marlin"]

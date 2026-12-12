@@ -1,0 +1,4 @@
+interface:
+  display_name: "Composicao e diagnostico de cenas"
+  short_description: "Componha cenas e confira endpoints explicitos"
+  default_prompt: "Use $compose-scene-flow para autorar um manifesto pequeno de cenas e validar a composicao e os endpoints como reports."

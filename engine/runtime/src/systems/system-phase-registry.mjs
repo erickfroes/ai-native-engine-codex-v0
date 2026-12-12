@@ -44,11 +44,13 @@ export function getSystemPhaseRegistryV1() {
 }
 
 export function getSystemPhase(systemName) {
-  return SYSTEM_PHASE_BY_NAME[systemName];
+  return Object.hasOwn(SYSTEM_PHASE_BY_NAME, systemName)
+    ? SYSTEM_PHASE_BY_NAME[systemName]
+    : undefined;
 }
 
 export function getKnownSystemPhase(systemName) {
-  return SYSTEM_PHASE_BY_NAME[systemName];
+  return getSystemPhase(systemName);
 }
 
 export function listSystemPhases() {

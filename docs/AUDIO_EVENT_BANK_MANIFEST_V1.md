@@ -130,7 +130,7 @@ A cena publica continua pequena, usa apenas `audio.clip` v1, inclui menu com `ui
 
 ## Fora de escopo
 
-- Browser Demo consumindo o manifesto;
+- Browser Demo tocando asset real a partir do manifesto;
 - exports HTML consumindo o manifesto;
 - tocar `src` real no browser;
 - inline de audio no export portatil;
@@ -139,4 +139,4 @@ A cena publica continua pequena, usa apenas `audio.clip` v1, inclui menu com `ui
 
 ## Proximo pacote recomendado
 
-`Audio Browser Preview v1`: consumir `AudioEventBankReport v1` na Browser Demo com preview local, paridade de report e budget de HTML, ainda sem assets reais e sem expandir exports.
+`Audio Browser Preview Hardening Matrix v1`: endurecer budget, drift e passividade do preview local da Browser Demo sem expandir exports nem introduzir playback real de asset.

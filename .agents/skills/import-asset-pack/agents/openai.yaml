@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integracao de assets 2D"
+  short_description: "Integre sprites e atlas locais com manifests"
+  default_prompt: "Use $import-asset-pack para integrar os assets locais pedidos, validar manifests e conferir o consumidor visual existente."

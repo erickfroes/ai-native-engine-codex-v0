@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verificacao no navegador"
+  short_description: "Verifique input, audio e animacao reais"
+  default_prompt: "Use $verify-browser-runtime para verificar a Browser Demo e registrar evidencias e limitacoes."

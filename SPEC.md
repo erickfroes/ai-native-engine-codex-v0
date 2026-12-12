@@ -1,5 +1,7 @@
 # Especificação técnica — engine AI-native para Codex
 
+> **Status desta especificacao:** visao arquitetural original, parcialmente aspiracional. A implementacao atual usa JavaScript ESM/Node.js em `engine/runtime` e `tools/mcp-server`, com render SVG/Canvas/HTML e V1 Small 2D release-checkpointed. As recomendacoes abaixo de Rust, TypeScript, wgpu, RPG online/3D e o catalogo inicial de MCP nao descrevem capacidades ja implementadas nem autorizam migracao de stack. O escopo vigente e V1 pequenos jogos 2D -> V2 2D/2.5D indie -> V3 3D indie; prevalecem `ROADMAP.md`, `docs/ENGINE_VERSION_ROADMAP.md` e os contratos atuais em `docs/module-contracts.md`. A prioridade de correcao da auditoria esta em `docs/ENGINE_HARDENING_PLAN.md`.
+
 ## 1. Objetivo
 
 Projetar um game engine próprio que seja **idealizado para ser usado por IA** e que funcione muito bem com o Codex como parceiro principal de implementação, manutenção, refatoração, profiling e authoring.
@@ -59,20 +61,11 @@ O engine precisa permitir que a IA responda a perguntas como:
 
 Sem isso, a IA edita rápido, mas valida mal.
 
-## 3. Escopo recomendado
+## 3. Escopo vigente
 
-### V1: vertical slice pragmático
-Escolha um alvo pequeno e valioso:
+A V1 tem um checkpoint para jogos pequenos 2D. A V2 precisa demonstrar um jogo indie integrado e uma matriz de produção mais ampla. O RPG online 2.5D/3D da visão inicial fica como hipótese de conteúdo futuro. A primeira prova 3D proposta para a V3 é uma sala navegável com malha, material, câmera, iluminação e colisão, comparada ao estado headless.
 
-**RPG online 2.5D / 3D leve**
-
-Por quê:
-
-- exige estado, UI, assets, save, rede e cenas,
-- mas não obriga física avançada,
-- nem iluminação pesada,
-- nem animation graph de nível AAA,
-- nem ferramentas visuais gigantes logo no início.
+O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) detalha as provas por versão até a homologação V6. O [guia de integração](docs/CODEX_ENGINE_INTEGRATION.md) separa o MCP do checkout da distribuição futura.
 
 ### Fora da V1
 Não entrar cedo em:
@@ -85,7 +78,9 @@ Não entrar cedo em:
 - ECS distribuído,
 - editor visual gigante.
 
-## 4. Stack recomendada
+## 4. Alternativas de stack da proposta original
+
+A base operacional usa JavaScript ESM em Node.js. As opções abaixo permanecem sujeitas a protótipo comparável, custo de migração e preservação de contratos.
 
 ### Runtime do engine
 **Rust**
@@ -333,43 +328,21 @@ Usar para:
 - comportamento consistente por repositório.
 
 ## 7.3 Subagentes
-Os subagentes não devem ser genéricos. Devem ser estreitos.
 
-Conjunto inicial recomendado:
-
-- `render_architect`
-- `gameplay_worker`
-- `perf_auditor`
-
-Opcional depois:
-
-- `content_author`
-- `network_reviewer`
-- `schema_guard`
+Os [papéis do projeto](docs/CODEX_SUBAGENT_STRATEGY.md) incluem arquitetura, implementação, render, assets, tooling, rede, contratos, desempenho e documentação. Use a definição real em `.codex/agents` para distinguir permissões de revisão e de implementação.
 
 ## 7.4 Skills
-As skills representam workflows repetíveis.
 
-Conjunto inicial recomendado:
-
-- `create-gameplay-system`
-- `add-networked-entity`
-- `import-asset-pack`
-
-Depois adicionar:
-
-- `author-ui-screen`
-- `create-prefab-family`
-- `optimize-frame`
-- `migrate-save-schema`
-- `debug-replay-desync`
+O [catálogo do checkout](docs/ENGINE_SKILLS_PACKAGE.md) é a referência de workflows disponíveis. O ciclo usa `continue-engine-slice`, uma skill de domínio, `review-engine-slice` e `close-engine-slice`. A revisão de um marco inteiro usa `audit-engine-readiness`. A instalação de um plugin é opcional.
 
 ## 7.5 MCP
 O MCP é a peça que transforma o engine em plataforma de trabalho para IA.
 
 O Codex não deveria precisar operar apenas mexendo em arquivos crus. Ele deve poder chamar ferramentas do domínio do engine.
 
-## 8. Catálogo inicial de ferramentas MCP
+## 8. Propostas iniciais para o MCP
+
+A lista abaixo reúne ideias históricas. Para operar o engine, consulte o [inventário atual](tools/mcp-server/README.md) e confirme os parâmetros em `tools/list`.
 
 ### Núcleo
 - `validate_scene(path)`
@@ -407,13 +380,8 @@ O Codex não deveria precisar operar apenas mexendo em arquivos crus. Ele deve p
 ## 9. Contratos formais
 
 ## 9.1 Cenas
-Toda cena deve ter:
 
-- `version`
-- `metadata`
-- `systems`
-- `entities`
-- `assetRefs`
+O [schema de cena](schemas/scene.schema.json) exige `version`, `metadata` com `name` e `entities`. O campo `assetRefs` é opcional. O [preflight do loop](engine/runtime/src/scene/validate-loop-scene.mjs) exige também `systems` com pelo menos um sistema conhecido e rejeita sistemas desconhecidos. A [validação estrita](docs/SCENE_STRICT_VALIDATION_REPORT_V1.md) reúne preflight, schema, invariantes e prefab.
 
 ## 9.2 Componentes
 Todo componente serializável deve ter:
@@ -433,57 +401,19 @@ Toda mensagem deve ter:
 - `payload`
 
 ## 9.4 Savegame
-Todo save precisa registrar:
 
-- versão do formato,
-- versão do conteúdo,
-- checksum,
-- seed quando aplicável,
-- migrações necessárias.
+O [envelope de save](schemas/savegame.schema.json) exige exatamente `saveVersion`, `contentVersion`, `seed`, `checksum` e `payloadRef`. O conteúdo fica em arquivo separado. Mudanças incompatíveis precisam de migração documentada e testes de leitura. Consulte a [persistência de snapshots](docs/STATE_SNAPSHOT_V1.md).
 
-## 10. Estrutura recomendada do repositório
+## 10. Estrutura operacional do repositório
 
-```text
-.
-├── README.md
-├── SPEC.md
-├── ROADMAP.md
-├── AGENTS.md
-├── .codex/
-│   ├── config.toml
-│   └── agents/
-│       ├── render_architect.toml
-│       ├── gameplay_worker.toml
-│       └── perf_auditor.toml
-├── .agents/
-│   ├── skills/
-│   │   ├── create-gameplay-system/
-│   │   ├── add-networked-entity/
-│   │   └── import-asset-pack/
-│   └── plugins/
-│       └── marketplace.json
-├── docs/
-│   └── module-contracts.md
-├── engine/
-│   └── README.md
-├── schemas/
-│   ├── scene.schema.json
-│   ├── component.schema.json
-│   └── net_message.schema.json
-├── tools/
-│   └── mcp-server/
-│       ├── README.md
-│       ├── package.json
-│       └── src/
-│           └── index.ts
-└── plugins/
-    └── engine-codex-integration/
-        ├── .codex-plugin/
-        │   └── plugin.json
-        └── skills/
-            └── engine-bootstrap/
-                └── SKILL.md
-```
+| Caminho | Responsabilidade |
+| --- | --- |
+| `engine/runtime/src/` | Runtime, CLI e API pública em módulos JavaScript |
+| `schemas/`, `docs/schemas/`, `scenes/` e `fixtures/` | Contratos, exemplos e entradas de teste |
+| `tools/mcp-server/src/index.mjs` e `tool-catalog.mjs` | Servidor stdio e catálogo de ferramentas |
+| `.codex/config.toml` e `.codex/agents/` | Configuração de projeto e agentes especializados |
+| `.agents/skills/` e `tools/skills/` | Workflows de desenvolvimento, descoberta, validação e leitura do handoff |
+| `.agents/plugins/marketplace.json` e `plugins/engine-codex-integration/` | Catálogo local e plugin opcional de skills |
 
 ## 11. Regras de projeto para IA
 
@@ -532,7 +462,9 @@ Esperado:
 - `render_architect` localiza causa
 - `gameplay_worker` aplica correção mínima se necessário
 
-## 13. Estratégia de roadmap
+## 13. Fases da proposta original
+
+A progressão vigente e os critérios por versão estão no [roadmap](ROADMAP.md).
 
 ### Fase 0 — fundação
 Entregar:
@@ -610,15 +542,8 @@ Mitigação:
 - diff de schema,
 - migrações obrigatórias.
 
-## 15. Decisão final recomendada
+## 15. Decisões para a próxima evolução
 
-Para iniciar de forma realista:
+Manter as interfaces de dados versionadas, a simulação independente da apresentação e os registros de compatibilidade da V1. Expor operações relevantes a editor, CLI e MCP pelo mesmo serviço de domínio. Para cada nova capacidade, demonstrar o efeito em um consumidor real e documentar como recuperar a versão anterior.
 
-- **Rust** no runtime
-- **TypeScript** no editor, tooling e MCP
-- **ECS** como espinha dorsal
-- **JSON Schema** para contratos
-- **servidor autoritativo**
-- **skills + subagentes + MCP** como camada operacional do Codex
-
-Esse é o desenho que melhor maximiza produtividade de IA sem virar um projeto impossível na primeira iteração.
+A prioridade imediata vem do [handoff](docs/CODEX_HANDOFF.md). O plano de longo prazo exige provas de produção com projetos reais antes de promover 3D, editor AA ou escala AAA. A escolha de linguagem, GPU e modelo de servidor depende dessas provas.

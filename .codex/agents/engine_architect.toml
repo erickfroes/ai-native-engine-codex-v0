@@ -1,4 +1,6 @@
 name = "engine_architect"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 description = "Arquiteto geral do engine, responsavel por boundaries entre runtime, render, assets, gameplay, tooling e roadmap V1-V6."
 sandbox_mode = "read-only"
 nickname_candidates = ["Kepler", "Turing", "Euler"]

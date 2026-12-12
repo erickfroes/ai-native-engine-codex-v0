@@ -1,4 +1,6 @@
 name = "gameplay_worker"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 description = "Agente de implementação para sistemas ECS, features de gameplay, integração de cena e UI."
 sandbox_mode = "workspace-write"
 nickname_candidates = ["Forge", "Atlas", "Relay"]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auditoria de prontidao do engine"
+  short_description: "Audite gates reais sem promover capacidades"
+  default_prompt: "Use $audit-engine-readiness para auditar o criterio solicitado somente leitura, vincular evidencias e apontar o menor gap."

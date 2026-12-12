@@ -1,23 +1,36 @@
 ---
 name: create-gameplay-system
-description: Use esta skill quando a tarefa pedir um novo sistema de gameplay, uma mecânica baseada em ECS, um fluxo de estado de entidades ou integração de gameplay com UI e cena. Não use para mudanças puramente de render ou apenas importação de assets.
+description: Implementar uma mecanica ECS que exige novo system ou processador de estado. Nao use para compor prefabs com mecanicas existentes, importar assets ou mudar apenas render.
 ---
 
-Objetivo: criar um sistema de gameplay de forma consistente com a arquitetura do engine.
+# Implementar uma mecanica ECS
 
-Passos:
+Defina acao, estado inicial e resultado observavel. Se os contratos atuais ja
+satisfizerem o brief por composicao, use
+[author-prefab-gameplay](../author-prefab-gameplay/SKILL.md) em vez de criar system.
+Consulte `docs/module-contracts.md` e o roadmap para o limite do recorte autorizado.
 
-1. Identifique o comportamento pedido e reduza a responsabilidade do sistema a uma frase.
-2. Liste os componentes necessários e se eles já existem.
-3. Se um componente novo for preciso, defina seu contrato serializável antes da implementação.
-4. Implemente o sistema no módulo correto, sem acoplar ao renderer.
-5. Crie ou ajuste a cena mínima de teste.
-6. Adicione smoke test, teste unitário ou replay mínimo, conforme aplicável.
-7. Atualize documentação curta se a mudança alterar workflow ou contrato.
+## Escolher o consumidor real
 
-Checklist final:
+O loop headless usa `engine/runtime/src/systems/system-registry.mjs`; a simulacao
+opt-in de estado tem processadores em `engine/runtime/src/state/`. Mapeie quem
+deve consumir a mecanica antes de implementar: registrar um nome no catalogo nao
+faz o renderer, a simulacao ou o browser executar esse comportamento.
 
-- componentes continuam sendo dados
-- comportamento está em sistema
-- schema/documentação foram atualizados se necessário
-- teste mínimo existe
+Reutilize componentes simples ou defina contrato serializavel e schema antes de
+adicionar campos. Implemente comportamento no modulo de systems/processadores
+correspondente, nunca no componente ou no backend grafico. Preserve ordem,
+defaults e deltas dos fluxos existentes sem opt-in.
+
+## Demonstrar o efeito
+
+Use MCP `validate_scene` na cena base antes de editar e `validate_scene_strict`
+depois. Crie fixture pequena e teste antes/depois na interface que executa a
+mecanica, incluindo um negativo de entrada ou estado vizinho. Prove o efeito
+nos dados, nao somente a presenca do system. Se CLI/MCP forem superfices do
+contrato, mantenha argumentos, report e erros equivalentes.
+
+Para alegar comportamento jogavel no HTML, verifique o consumidor real com
+[verify-browser-runtime](../verify-browser-runtime/SKILL.md). Nao copie gameplay
+para um preview sem contrato proprio. Feche o pacote autorizado com
+[close-engine-slice](../close-engine-slice/SKILL.md).

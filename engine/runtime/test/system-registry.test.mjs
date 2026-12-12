@@ -34,6 +34,12 @@ test('known system definitions resolve from registry', () => {
   assert.equal(getKnownSystemDefinition('unknown.system'), undefined);
 });
 
+test('inherited object names are not registered systems', () => {
+  for (const name of ['toString', 'constructor', '__proto__']) {
+    assert.equal(getKnownSystemDefinition(name), undefined, name);
+  }
+});
+
 test('runtime loop execution uses registry deltas for known systems', () => {
   const scene = {
     entities: [],

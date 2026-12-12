@@ -4,7 +4,7 @@
 
 Registrar o audit pequeno pedido apos o congelamento de `entity.prefab` v1 e a decisao do menor pacote seguro que abriu V2.
 
-Este documento e historico. A decisao principal ja foi executada por `Visual Regression Baseline v1`, o follow-up imediato foi fechado como `SceneTransitionReport v1`, a composicao minima foi fechada como `Scene Composition Manifest v1`, o primeiro diagnostico de grid foi fechado como `Pathfinding Grid v1`, o manifesto atlas/material foi fechado como `Atlas/Material Manifest v1`, o consumo visual sprite-only foi fechado como `Atlas Region Consumption v1`, o binding explicito de sprites foi fechado como `Atlas Region Binding Contract v1`, telas pequenas de producao foram fechadas como `UI Production Screens v1`, foco/navegacao minima foi fechado como `UI Navigation/Focus Lite v1` report-only, a semantica autorada foi fechada como `UI Action Semantics Lite v1`, o estado local minimo foi fechado como `UI Local Screen State Lite v1`, o passo local de input foi fechado como `UI Input Step Lite v1`, input UI explicito foi fechado como `UI Explicit Input Lite v1`, a consolidacao de regressao foi fechada como `UI Regression Matrix v1`, o preview local foi fechado como `Browser UI Input Preview v1` e o hardening correspondente foi fechado como `Browser UI Input Preview Hardening Matrix v1`; a continuidade agora aponta para `Audio v1 de jogo pequeno`.
+Este documento e historico. A decisao principal ja foi executada por `Visual Regression Baseline v1`, o follow-up imediato foi fechado como `SceneTransitionReport v1`, a composicao minima foi fechada como `Scene Composition Manifest v1`, o primeiro diagnostico de grid foi fechado como `Pathfinding Grid v1`, o manifesto atlas/material foi fechado como `Atlas/Material Manifest v1`, o consumo visual sprite-only foi fechado como `Atlas Region Consumption v1`, o binding explicito de sprites foi fechado como `Atlas Region Binding Contract v1`, telas pequenas de producao foram fechadas como `UI Production Screens v1`, foco/navegacao minima foi fechado como `UI Navigation/Focus Lite v1` report-only, a semantica autorada foi fechada como `UI Action Semantics Lite v1`, o estado local minimo foi fechado como `UI Local Screen State Lite v1`, o passo local de input foi fechado como `UI Input Step Lite v1`, input UI explicito foi fechado como `UI Explicit Input Lite v1`, a consolidacao de regressao foi fechada como `UI Regression Matrix v1`, o preview local foi fechado como `Browser UI Input Preview v1` e o hardening correspondente foi fechado como `Browser UI Input Preview Hardening Matrix v1`; Audio Event Bank Manifest v1 e Audio Browser Preview v1 foram entregues depois. H01, H03, H02, H04A, H04B, H05 e H06 foram fechados e validados posteriormente; H07 configurou CI e passou localmente, aguardando a primeira execucao hospedada; H08 corrigiu save e replay apos reproducao. A continuidade vigente esta em `docs/CODEX_HANDOFF.md`; a auditoria atual dos criterios de saida esta em `docs/V2_META4_EXIT_AUDIT.md`.
 
 ## Estado consolidado
 
@@ -33,7 +33,7 @@ Durante o audit foi confirmado que `validate-scene` / `validate_scene` continuam
 
 Consumidores por path que passam por `validateSceneFile` ja falham de forma previsivel para refs `entity.prefab` inseguras. Portanto, qualquer pacote que precise garantir seguranca de prefab deve usar consumidores por path ou fechar antes um slice pequeno de decisao/hardening da superficie `validate_scene`.
 
-Se essa lacuna for fechada, o caminho seguro e criar uma superficie opt-in nova, por exemplo `validate-scene-strict` / `validate_scene_strict`, com schema/doc proprios para o report estrito. Nao mutar `SceneValidationReport v1` nem o comportamento padrao de `validate-scene` / `validate_scene` em-place.
+Essa lacuna foi fechada em H04A pela superficie opt-in `validate-scene-strict` / `validate_scene_strict`, com schema/doc proprios para o report estrito. `SceneValidationReport v1` e o comportamento padrao de `validate-scene` / `validate_scene` permanecem preservados.
 
 ## Decisao de continuidade
 
@@ -143,7 +143,7 @@ Escopo executado:
 - cobrir fixtures validas/invalidas, paridade cross-interface, budget compacto e garantia report-only;
 - preservar Browser Demo/export, loop, replay, save/load e `InputIntent v1` sem consumo interativo.
 
-Proximo pacote recomendado: **Audio v1 de jogo pequeno**, para evoluir `Audio Lite v1` com bancos/clips/eventos pequenos, feedback de menu/gameplay e garantia de Browser Demo/export sem dependencia externa surpresa.
+Recomendacao historica executada: **Audio v1 de jogo pequeno** evoluiu para Audio Event Bank Manifest v1 report-only e Audio Browser Preview v1 local opt-in. Seu hardening H05 foi fechado com evidencia no navegador real. Para o proximo pacote vigente, seguir `docs/CODEX_HANDOFF.md` e a fila de `docs/ENGINE_HARDENING_PLAN.md`; este audit historico nao redefine a prioridade atual.
 
 Fora de escopo:
 

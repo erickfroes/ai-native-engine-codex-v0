@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integridade do estado"
+  short_description: "Preserve snapshots, checksums e saves V1"
+  default_prompt: "Use $preserve-engine-state para corrigir o slice de integridade do estado indicado no handoff."

@@ -1,4 +1,4 @@
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import {
@@ -6,6 +6,8 @@ import {
   formatValidationReport,
   validateLoopScene,
   formatSceneValidationReportV1,
+  buildSceneStrictValidationReportV1,
+  formatSceneStrictValidationReportV1,
   validateSaveFile,
   buildAssetManifestValidationReportV1,
   buildAtlasMaterialManifestReportV1,
@@ -38,6 +40,8 @@ import {
   resolveAtlasMaterialRenderInputsV1,
   exportHtmlGameV1,
   exportPortableHtmlGameV2,
+  runV2GameFlowV1,
+  exportPortableV2GameV1,
   runDeterministicReplay,
   buildReplayArtifact,
   createLoopExecutionPlan,
@@ -55,6 +59,7 @@ import {
   buildPathfindingGridReportV1,
   buildAudioLiteReportV1,
   buildAudioEventBankReportV1,
+  buildAudioBrowserPreviewMetadataV1,
   buildUiSystemReportV1,
   buildUiNavigationFocusReportV1,
   buildUiActionSemanticsReportV1,
@@ -70,6 +75,7 @@ import {
 function printUsage() {
   console.log(`Usage:
   node engine/runtime/src/cli.mjs validate-scene <path> [--json]
+  node engine/runtime/src/cli.mjs validate-scene-strict <path> [--json]
   node engine/runtime/src/cli.mjs validate-asset-manifest <path> [--json]
   node engine/runtime/src/cli.mjs inspect-atlas-material-manifest <path> [--json]
   node engine/runtime/src/cli.mjs validate-prefab <path> [--json]
@@ -88,9 +94,11 @@ function printUsage() {
   node engine/runtime/src/cli.mjs inspect-visual-regression-baseline <path> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--json]
   node engine/runtime/src/cli.mjs render-svg-demo <path> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--out <path>] [--json]
   node engine/runtime/src/cli.mjs render-canvas-demo <path> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--out <path>] [--json]
-  node engine/runtime/src/cli.mjs render-browser-demo <path> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--atlas-material-manifest <path>] [--movement-blocking] [--gameplay-hud] [--playable-save-load] [--audio-lite] [--sprite-animation] [--ui-system] [--ui-input-preview] [--out <path>] [--json]
+  node engine/runtime/src/cli.mjs render-browser-demo <path> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--atlas-material-manifest <path>] [--movement-blocking] [--gameplay-hud] [--playable-save-load] [--audio-event-bank <path>] [--audio-lite] [--sprite-animation] [--ui-system] [--ui-input-preview] [--out <path>] [--json]
   node engine/runtime/src/cli.mjs export-html-game <path> --out <path> [--asset-manifest <path>] [--movement-blocking] [--gameplay-hud] [--playable-save-load] [--audio-lite] [--ui-system] [--json]
   node engine/runtime/src/cli.mjs export-portable-html-game <path> --out <path> [--asset-manifest <path>] [--atlas-material-manifest <path>] [--movement-blocking] [--gameplay-hud] [--playable-save-load] [--audio-lite] [--sprite-animation] [--ui-system] [--json]
+  node engine/runtime/src/cli.mjs run-v2-game <game-pack-path> --actions <actions.json> [--save-out <dir>] [--json]
+  node engine/runtime/src/cli.mjs export-v2-game <game-pack-path> --out <path> [--json]
   node engine/runtime/src/cli.mjs save-state <path> --ticks <n> [--seed <n>] --out <dir> [--json]
   node engine/runtime/src/cli.mjs load-save <path> [--json]
   node engine/runtime/src/cli.mjs run-replay <path> --ticks <n> [--seed <n>] [--json]
@@ -228,6 +236,38 @@ async function run() {
     return;
   }
 
+  if (hasFlag('--audio-event-bank') && command !== 'render-browser-demo') {
+    throw new Error(`${command}: --audio-event-bank is only supported by render-browser-demo`);
+  }
+
+  if (command === 'run-v2-game') {
+    if (!maybePath) {
+      printUsage();
+      process.exitCode = 2;
+      return;
+    }
+    const actionsPath = readStringFlag(command, '--actions', undefined);
+    if (!actionsPath) throw new Error(`${command}: --actions is required`);
+    const actions = JSON.parse(await readFile(actionsPath, 'utf8'));
+    const saveOutDir = readStringFlag(command, '--save-out', undefined);
+    const report = await runV2GameFlowV1(maybePath, actions, { saveOutDir });
+    console.log(asJson ? JSON.stringify(report, null, 2) : JSON.stringify(report.states.at(-1), null, 2));
+    return;
+  }
+
+  if (command === 'export-v2-game') {
+    if (!maybePath) {
+      printUsage();
+      process.exitCode = 2;
+      return;
+    }
+    const outputPath = readStringFlag(command, '--out', undefined);
+    if (!outputPath) throw new Error(`${command}: --out is required`);
+    const report = await exportPortableV2GameV1(maybePath, outputPath);
+    console.log(asJson ? JSON.stringify(report, null, 2) : report.outputPath);
+    return;
+  }
+
   if (command === 'validate-scene') {
     if (!maybePath) {
       printUsage();
@@ -241,6 +281,19 @@ async function run() {
     } else {
       console.log(formatSceneValidationReportV1(report));
     }
+    process.exitCode = report.valid ? 0 : 1;
+    return;
+  }
+
+  if (command === 'validate-scene-strict') {
+    if (!maybePath) {
+      printUsage();
+      process.exitCode = 2;
+      return;
+    }
+
+    const report = await buildSceneStrictValidationReportV1(maybePath);
+    console.log(asJson ? JSON.stringify(report, null, 2) : formatSceneStrictValidationReportV1(report));
     process.exitCode = report.valid ? 0 : 1;
     return;
   }
@@ -864,6 +917,7 @@ async function run() {
     const height = readNumberFlag('render-browser-demo', '--height', undefined);
     const assetManifestPath = readStringFlag('render-browser-demo', '--asset-manifest', undefined);
     const atlasMaterialManifestPath = readStringFlag('render-browser-demo', '--atlas-material-manifest', undefined);
+    const audioEventBankPath = readStringFlag('render-browser-demo', '--audio-event-bank', undefined);
     const requestedOutPath = readStringFlag('render-browser-demo', '--out', undefined);
     const movementBlocking = hasFlag('--movement-blocking');
     const gameplayHud = hasFlag('--gameplay-hud');
@@ -878,6 +932,11 @@ async function run() {
     if (uiInputPreview && !uiSystem) {
       throw new Error('render-browser-demo: --ui-input-preview requires --ui-system');
     }
+    if (audioLite && audioEventBankPath !== undefined) {
+      throw new Error(
+        'render-browser-demo: --audio-lite cannot be combined with --audio-event-bank in Audio Browser Preview v1'
+      );
+    }
     const scene = await loadSceneFile(maybePath);
     const atlasInputs = await resolveAtlasMaterialRenderInputsV1(scene, {
       assetManifestPath,
@@ -890,12 +949,18 @@ async function run() {
       assetManifestPath: atlasInputs.assetManifestPath
     });
     const snapshot = materializeBrowserDemoAssetSrcV1(rawSnapshot, atlasInputs.assetManifestPath);
+    const audioBrowserPreview = audioEventBankPath === undefined
+      ? undefined
+      : await buildAudioBrowserPreviewMetadataV1(audioEventBankPath, {
+          sceneAbsolutePath: path.resolve(maybePath)
+        });
     const title = `${snapshot.scene} Browser Playable Demo`;
     const metadata = createBrowserPlayableDemoMetadataV1(atlasInputs.scene, snapshot, {
       movementBlocking,
       gameplayHud,
       playableSaveLoad,
       audioLite,
+      ...(audioBrowserPreview ? { audioBrowserPreview } : {}),
       spriteAnimation,
       atlasMaterial: atlasInputs.atlasMaterial,
       uiSystem,

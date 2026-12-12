@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { inventory } from './inventory.mjs';
+
+test('retention flags only untracked artifacts and skips junctions without deleting data', async context => {
+  const base = await mkdtemp(path.join(os.tmpdir(), 'engine-inventory-'));
+  context.after(() => rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'root');
+  const outside = path.join(base, 'outside');
+  await mkdir(path.join(root, 'tmp'), { recursive: true });
+  await mkdir(outside);
+  await writeFile(path.join(outside, 'other.log'), 'outside');
+  await symlink(outside, path.join(root, 'link'), 'junction');
+  const log = path.join(root, 'tmp', 'result.log');
+  await writeFile(log, 'proof');
+  execFileSync('git', ['init', '--quiet'], { cwd: root });
+  assert.equal(inventory(root, 30).artifacts[0].review, false);
+  const report = inventory(root, 0, Date.now() + 1000);
+  assert.equal(report.artifacts[0].review, true);
+  assert.deepEqual(report.skipped, ['link']);
+  assert.equal(report.bytes, 5);
+  execFileSync('git', ['add', '-f', 'tmp/result.log'], { cwd: root });
+  assert.equal(inventory(root, 0).artifacts[0].review, false);
+  assert.equal(await readFile(log, 'utf8'), 'proof');
+  assert.throws(() => inventory(root, -1), /retention/);
+});

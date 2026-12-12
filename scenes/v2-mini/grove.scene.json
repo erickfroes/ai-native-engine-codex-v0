@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "metadata": { "name": "v2-mini-grove", "tags": ["v2", "h09", "game"] },
+  "systems": ["core.loop", "input.keyboard"],
+  "entities": [
+    {
+      "id": "camera.main",
+      "name": "Camera",
+      "components": [
+        { "kind": "camera.viewport", "version": 1, "replicated": false, "fields": { "x": 0, "y": 0, "width": 160, "height": 96 } }
+      ]
+    },
+    {
+      "id": "map.grove",
+      "name": "Grove floor",
+      "components": [
+        { "kind": "tile.layer", "version": 1, "replicated": false, "fields": {
+          "tileWidth": 32, "tileHeight": 32, "columns": 5, "rows": 3, "layer": -10,
+          "tiles": [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1]],
+          "palette": { "1": { "kind": "rect" } }
+        } }
+      ]
+    },
+    {
+      "id": "goal.lantern",
+      "name": "Lantern goal",
+      "components": [
+        { "kind": "transform", "version": 1, "replicated": false, "fields": { "x": 64, "y": 32 } }
+      ]
+    },
+    {
+      "id": "player.hero",
+      "name": "Player",
+      "components": [
+        { "kind": "transform", "version": 1, "replicated": false, "fields": { "x": 0, "y": 32 } },
+        { "kind": "visual.sprite", "version": 1, "replicated": false, "fields": { "assetId": "player.sprite", "width": 24, "height": 24, "layer": 10 } }
+      ]
+    }
+  ],
+  "assetRefs": []
+}

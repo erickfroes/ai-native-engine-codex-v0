@@ -61,6 +61,18 @@ Leia nesta ordem:
 - `.agents/skills/` -> workflows reutilizáveis
 - `plugins/engine-codex-integration/` -> pacote opcional de distribuição
 
+## Ciclo de skills
+
+- Antes de retomar, execute `npm run codex:progress`, confira /goal, Git e a linha vigente. Somente o orquestrador acrescenta eventos no handoff. Em divergência, reconcilie antes de avançar.
+- Aplique codex-economy, codex-progress, codex-hygiene e codex-refine conforme a tarefa. Consulte `docs/CODEX_SUBAGENT_STRATEGY.md` para delegação, recuperação e retenção.
+
+- Para retomar desenvolvimento, use `continue-engine-slice`: a prioridade vem da `Linha de seguimento recomendada` atual, nao de uma meta fixada na skill.
+- Escolha a skill de dominio pelo catalogo em `docs/ENGINE_SKILLS_PACKAGE.md`; autoria de dados existentes nao exige um novo system.
+- Para revisar uma etapa delimitada, use `review-engine-slice` em leitura. Para verificar a saída de uma versão, use `audit-engine-readiness`. O parecer registra riscos e evidências antes do fechamento.
+- Para encerrar um recorte autorizado, use `close-engine-slice` com evidencias atuais, `Resumo`, `Checklist` e uma chamada pronta para `continue-engine-slice`.
+- A chamada e um convite ao usuario, nao autorizacao para executar outro recorte, criar chat, agendar, commitar ou publicar.
+- Ao mudar skills ou seus helpers, rode `npm run validate:skills` e os testes focados. `npm run skills:next -- --json` apenas le o recorte, sem executa-lo.
+
 ## Regras de mudança
 
 1. Faça a menor mudança defensável.

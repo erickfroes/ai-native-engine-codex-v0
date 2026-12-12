@@ -1,0 +1,7 @@
+{
+  "assetManifestVersion": 1,
+  "assets": [
+    { "id": "player.hero.sprite", "type": "image", "src": "images/player.png", "width": 16, "height": 16 },
+    { "id": "corridor.gate.sprite", "type": "image", "src": "images/camera-icon.png", "width": 16, "height": 16 }
+  ]
+}

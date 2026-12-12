@@ -1,0 +1,38 @@
+{
+  "gameVersion": 1,
+  "id": "farol-abissal",
+  "title": "Farol Abissal",
+  "entrySceneId": "recife",
+  "assetManifestPath": "assets/oceano.asset-manifest.json",
+  "scenes": [
+    {
+      "id": "recife",
+      "scenePath": "recife.scene.json",
+      "width": 9,
+      "height": 6,
+      "spawn": {
+        "x": 0,
+        "y": 3
+      },
+      "exit": {
+        "x": 8,
+        "y": 0
+      },
+      "nextSceneId": "abismo"
+    },
+    {
+      "id": "abismo",
+      "scenePath": "abismo.scene.json",
+      "width": 9,
+      "height": 6,
+      "spawn": {
+        "x": 0,
+        "y": 0
+      },
+      "goal": {
+        "x": 8,
+        "y": 5
+      }
+    }
+  ]
+}

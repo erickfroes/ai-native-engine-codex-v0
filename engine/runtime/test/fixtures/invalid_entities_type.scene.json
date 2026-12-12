@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "metadata": { "name": "invalid-entities-type" },
+  "systems": ["core.loop"],
+  "entities": "bad"
+}

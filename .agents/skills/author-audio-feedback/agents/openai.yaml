@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autoria de feedback de audio"
+  short_description: "Autore clips, bancos e cues locais de audio"
+  default_prompt: "Use $author-audio-feedback para autorar bancos/eventos pequenos, validar os reports e demonstrar apenas o preview de audio contratado."

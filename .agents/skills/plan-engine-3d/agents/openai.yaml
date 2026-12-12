@@ -1,0 +1,4 @@
+interface:
+  display_name: "Planejar evolução 3D"
+  short_description: "Defina uma prova 3D com orçamento e critérios de saída"
+  default_prompt: "Use $plan-engine-3d para desenhar a primeira prova 3D e seus pré-requisitos sem implementar."

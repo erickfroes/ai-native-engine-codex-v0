@@ -1,8 +1,66 @@
 export const toolCatalog = [
   {
+    name: 'run_v2_game',
+    title: 'Run V2 Game',
+    description: 'Run the V2 small game pack through menu, movement and scene transition; optionally save and reload a canonical StateSnapshot v1.',
+    inputSchema: {
+      type: 'object',
+      required: ['path', 'actions'],
+      properties: {
+        path: { type: 'string', minLength: 1, description: 'Repository-relative or absolute V2 game pack path.' },
+        actions: {
+          type: 'array',
+          items: {
+            oneOf: [
+              { type: 'object', required: ['type'], properties: { type: { const: 'start' } }, additionalProperties: false },
+              {
+                type: 'object', required: ['type', 'dx', 'dy'],
+                properties: { type: { const: 'move' }, dx: { type: 'integer' }, dy: { type: 'integer' } },
+                additionalProperties: false
+              }
+            ]
+          },
+          description: 'Ordered start and cardinal move actions.'
+        },
+        saveOutDir: { type: 'string', minLength: 1, description: 'Optional repository-contained save output directory.' }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'export_v2_game',
+    title: 'Export V2 Game',
+    description: 'Write a standalone HTML file containing the two-scene V2 game and embedded sprite asset.',
+    inputSchema: {
+      type: 'object',
+      required: ['path', 'outputPath'],
+      properties: {
+        path: { type: 'string', minLength: 1, description: 'Repository-relative or absolute V2 game pack path.' },
+        outputPath: { type: 'string', minLength: 1, description: 'Repository-contained HTML output path.' }
+      },
+      additionalProperties: false
+    }
+  },
+  {
     name: 'validate_scene',
     title: 'Validate Scene',
     description: 'Validate a scene JSON file with the minimal SceneValidationReport v1 preflight for file/JSON readability and known systems.',
+    inputSchema: {
+      type: 'object',
+      required: ['path'],
+      properties: {
+        path: {
+          type: 'string',
+          description: 'Absolute path or path relative to the repository root.'
+        }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'validate_scene_strict',
+    title: 'Validate Scene Strict',
+    description: 'Validate scene schema, systems, invariants and prefab references with SceneStrictValidationReport v1.',
     inputSchema: {
       type: 'object',
       required: ['path'],

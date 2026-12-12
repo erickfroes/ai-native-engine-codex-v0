@@ -1,4 +1,9 @@
+import { renderMetadataBlock } from './render-metadata-block.mjs';
 import { canonicalJSONStringify } from '../save/canonical-json.mjs';
+import {
+  AUDIO_BROWSER_PREVIEW_SUPPORTED_EVENT_IDS,
+  AUDIO_BROWSER_PREVIEW_VERSION
+} from '../audio/build-audio-browser-preview-metadata-v1.mjs';
 import { createSpriteAnimationReportV1FromScene } from './build-sprite-animation-report-v1.mjs';
 import { createUiActionSemanticsReportV1FromScene } from '../ui/build-ui-action-semantics-report-v1.mjs';
 import { UI_EXPLICIT_INPUT_STEP_REPORT_VERSION } from '../ui/build-ui-explicit-input-step-report-v1.mjs';
@@ -18,6 +23,7 @@ const COLLISION_BOUNDS_COMPONENT_KIND = 'collision.bounds';
 const TILE_LAYER_COMPONENT_KIND = 'tile.layer';
 const AUDIO_CLIP_COMPONENT_KIND = 'audio.clip';
 const AUDIO_LITE_TRIGGERS = ['onDemoStart', 'onMove', 'onBlockedMove', 'manual'];
+const AUDIO_BROWSER_PREVIEW_EVENT_ID_SET = new Set(AUDIO_BROWSER_PREVIEW_SUPPORTED_EVENT_IDS);
 
 function assertObject(value, name) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -237,6 +243,16 @@ function validateMetadata(metadata) {
     validateAudioLiteMetadata(metadata.audioLite);
   }
 
+  if (metadata.audioBrowserPreview !== undefined) {
+    validateAudioBrowserPreviewMetadata(metadata.audioBrowserPreview);
+  }
+
+  if (metadata.audioLite?.enabled === true && metadata.audioBrowserPreview?.enabled === true) {
+    throw new Error(
+      'renderBrowserPlayableDemoHtmlV1: `metadata.audioLite` cannot be combined with `metadata.audioBrowserPreview`'
+    );
+  }
+
   if (metadata.spriteAnimation !== undefined) {
     validateSpriteAnimationMetadata(metadata.spriteAnimation);
   }
@@ -290,6 +306,16 @@ function validateMetadataOverrides(overrides) {
 
   if (overrides.audioLite !== undefined && typeof overrides.audioLite !== 'boolean') {
     throw new Error('renderBrowserPlayableDemoHtmlV1: `metadata.audioLite` override must be a boolean');
+  }
+
+  if (overrides.audioBrowserPreview !== undefined) {
+    validateAudioBrowserPreviewMetadata(overrides.audioBrowserPreview);
+  }
+
+  if (overrides.audioLite === true && overrides.audioBrowserPreview !== undefined) {
+    throw new Error(
+      'renderBrowserPlayableDemoHtmlV1: `metadata.audioLite` cannot be combined with `metadata.audioBrowserPreview`'
+    );
   }
 
   if (overrides.spriteAnimation !== undefined && typeof overrides.spriteAnimation !== 'boolean') {
@@ -451,6 +477,42 @@ function validateAudioLiteMetadata(audioLite) {
   if (!Array.isArray(audioLite.invalidRefs)) {
     throw new Error('renderBrowserPlayableDemoHtmlV1: `metadata.audioLite.invalidRefs` must be an array');
   }
+}
+
+function validateAudioBrowserPreviewEvent(event, name) {
+  assertNonEmptyString(name, event);
+  if (!AUDIO_BROWSER_PREVIEW_EVENT_ID_SET.has(event)) {
+    throw new Error(`renderBrowserPlayableDemoHtmlV1: \`${name}\` must be a supported browser audio preview event`);
+  }
+}
+
+function validateAudioBrowserPreviewMetadata(audioBrowserPreview) {
+  assertObject(audioBrowserPreview, 'metadata.audioBrowserPreview');
+
+  if (audioBrowserPreview.enabled !== true) {
+    throw new Error('renderBrowserPlayableDemoHtmlV1: `metadata.audioBrowserPreview.enabled` must be exactly true');
+  }
+
+  if (audioBrowserPreview.audioBrowserPreviewVersion !== AUDIO_BROWSER_PREVIEW_VERSION) {
+    throw new Error(
+      'renderBrowserPlayableDemoHtmlV1: `metadata.audioBrowserPreview.audioBrowserPreviewVersion` must be exactly 1'
+    );
+  }
+
+  if (!Array.isArray(audioBrowserPreview.events)) {
+    throw new Error('renderBrowserPlayableDemoHtmlV1: `metadata.audioBrowserPreview.events` must be an array');
+  }
+
+  const seenEventIds = new Set();
+  audioBrowserPreview.events.forEach((event, eventIndex) => {
+    validateAudioBrowserPreviewEvent(event, `metadata.audioBrowserPreview.events[${eventIndex}]`);
+    if (seenEventIds.has(event)) {
+      throw new Error(
+        `renderBrowserPlayableDemoHtmlV1: \`metadata.audioBrowserPreview.events[${eventIndex}]\` must be unique`
+      );
+    }
+    seenEventIds.add(event);
+  });
 }
 
 function validateSpriteAnimationMetadata(spriteAnimation) {
@@ -760,26 +822,6 @@ function normalizeMetadataEntries(metadata) {
     .map(([key, value]) => [escapeHtml(key), escapeHtml(value)]);
 }
 
-function renderMetadataBlock(entries) {
-  if (entries.length === 0) {
-    return '';
-  }
-
-  const lines = [
-    '    <dl class="meta">'
-  ];
-
-  for (const [key, value] of entries) {
-    lines.push('      <div>');
-    lines.push(`        <dt>${key}</dt>`);
-    lines.push(`        <dd>${value}</dd>`);
-    lines.push('      </div>');
-  }
-
-  lines.push('    </dl>');
-  return `${lines.join('\n')}\n`;
-}
-
 function resolveControllableEntityId(drawCalls, preferredEntityId) {
   if (typeof preferredEntityId === 'string') {
     const matched = drawCalls.find((drawCall) => drawCall.id === preferredEntityId);
@@ -915,6 +957,33 @@ function renderAudioLiteBlock(audioLite) {
     '        </div>',
     '        <p id="browser-audio-lite-status" class="audio-lite-status" aria-live="polite">Audio Lite disabled until user gesture.</p>',
     '        <p id="browser-audio-lite-event-count" class="audio-lite-status" aria-live="polite">Audio events: 0</p>',
+    '      </section>'
+  ].join('\n');
+}
+
+function renderAudioBrowserPreviewBlock(audioBrowserPreview) {
+  if (!audioBrowserPreview) {
+    return '';
+  }
+
+  const eventButtons = audioBrowserPreview.events
+    .map((eventId) => (
+      `          <button id="browser-audio-preview-event-${escapeHtml(eventId)}" type="button">Preview ${escapeHtml(eventId)}</button>`
+    ))
+    .join('\n');
+
+  return [
+    '      <section id="browser-audio-preview" class="audio-lite" aria-label="Audio Browser Preview v1">',
+    '        <h3>Audio Browser Preview v1</h3>',
+    `        <p>Local event cues stay browser-local and activate on click or key press. Events: ${audioBrowserPreview.events.length}.</p>`,
+    ...(eventButtons.length > 0
+      ? [
+          '        <div class="audio-lite-actions">',
+          eventButtons,
+          '        </div>'
+        ]
+      : []),
+    '        <p id="browser-audio-preview-status" class="audio-lite-status" aria-live="polite">Preview waits for input.</p>',
     '      </section>'
   ].join('\n');
 }
@@ -1210,6 +1279,9 @@ export function createBrowserPlayableDemoMetadataV1(scene, renderSnapshot, overr
     ...(overrides.audioLite === true
       ? { audioLite: createAudioLiteMetadata(scene) }
       : {}),
+    ...(overrides.audioBrowserPreview !== undefined
+      ? { audioBrowserPreview: overrides.audioBrowserPreview }
+      : {}),
     ...(overrides.spriteAnimation === true
       ? { spriteAnimation: createSpriteAnimationMetadata(scene) }
       : {}),
@@ -1234,6 +1306,10 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
   const controllableEntityId = resolveControllableEntityId(renderSnapshot.drawCalls, metadata.controllableEntityId);
   const playableSaveLoadEnabled = Boolean(metadata.playableSaveLoad && typeof controllableEntityId === 'string');
   const audioLiteEnabled = metadata.audioLite?.enabled === true;
+  const audioBrowserPreviewEnabled = metadata.audioBrowserPreview?.enabled === true;
+  const audioBrowserPreviewEventIds = audioBrowserPreviewEnabled
+    ? [...metadata.audioBrowserPreview.events]
+    : [];
   const spriteAnimationEnabled = metadata.spriteAnimation?.enabled === true;
   const atlasMaterialEnabled = metadata.atlasMaterial?.enabled === true;
   const uiSystemEnabled = metadata.uiSystem?.enabled === true;
@@ -1269,6 +1345,9 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
   const gameplayHudBlock = renderGameplayHudBlock(gameplayHudRows);
   const playableSaveLoadBlock = renderPlayableSaveLoadBlock(playableSaveLoadEnabled);
   const audioLiteBlock = renderAudioLiteBlock(audioLiteEnabled ? metadata.audioLite : undefined);
+  const audioBrowserPreviewBlock = renderAudioBrowserPreviewBlock(
+    audioBrowserPreviewEnabled ? metadata.audioBrowserPreview : undefined
+  );
   const browserUiInputPreviewBlock = renderBrowserUiInputPreviewBlock(
     browserUiInputPreviewEnabled ? metadata.browserUiInputPreview : undefined
   );
@@ -1319,7 +1398,7 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
           '    .save-load-status { font-weight: 700; }'
         ]
       : []),
-    ...(audioLiteEnabled
+    ...(audioLiteEnabled || audioBrowserPreviewEnabled
       ? [
           '    .audio-lite { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px; border: 1px dashed #7b8fa8; background: #eef6ff; }',
           '    .audio-lite h3 { margin: 0; font-size: 1rem; }',
@@ -1379,6 +1458,7 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     gameplayHudBlock,
     playableSaveLoadBlock,
     audioLiteBlock,
+    audioBrowserPreviewBlock,
     browserUiInputPreviewBlock,
     '      <noscript>This demo needs JavaScript enabled to capture keyboard input.</noscript>',
     '      <div class="canvas-stage">',
@@ -1456,6 +1536,14 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
           '      const audioLiteStatusElement = null;',
           '      const audioLiteEventCountElement = null;'
         ]),
+    ...(audioBrowserPreviewEnabled
+      ? [
+          '      const audioBrowserPreviewEnabled = true;',
+          `      const abpIds=${escapeInlineJson(audioBrowserPreviewEventIds)};`,
+          '      const abpStatus=document.getElementById("browser-audio-preview-status");',
+          '      const abpBtns=new Map(abpIds.map((id)=>[id,document.getElementById("browser-audio-preview-event-"+id)]).filter((entry)=>entry[1]));'
+        ]
+      : []),
     ...(spriteAnimationEnabled
       ? ['      const spriteAnimationEnabled = payload.metadata.spriteAnimation?.enabled === true;']
       : ['      const spriteAnimationEnabled = false;']),
@@ -1545,6 +1633,7 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
       ? [
           '      const spriteAnimationByDrawCallId = new Map();',
           '      let spriteAnimationTimeMs = 0;',
+          '      let spriteAnimationLastFrameTimeMs = null;',
           '      if (spriteAnimationEnabled) {',
           '        for (const animation of payload.metadata.spriteAnimation.animations) {',
           '          const drawCall = drawCalls.find((candidate) =>',
@@ -1557,10 +1646,14 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
           '      }',
           '      function syncSpriteAnimationTime(nextFrameTimeMs) {',
           '        if (typeof nextFrameTimeMs === "number" && Number.isFinite(nextFrameTimeMs) && nextFrameTimeMs >= 0) {',
-          '          spriteAnimationTimeMs = nextFrameTimeMs;',
+          '          if (spriteAnimationLastFrameTimeMs !== null) {',
+          '            spriteAnimationTimeMs += Math.max(0, nextFrameTimeMs - spriteAnimationLastFrameTimeMs);',
+          '          }',
+          '          spriteAnimationLastFrameTimeMs = nextFrameTimeMs;',
           '          return;',
           '        }',
           '        spriteAnimationTimeMs += 1000 / 60;',
+          '        spriteAnimationLastFrameTimeMs = null;',
           '      }',
           '      function resolveSpriteAnimationFrame(animation) {',
           '        if (!animation || !Array.isArray(animation.frames) || animation.frames.length === 0) {',
@@ -1596,6 +1689,9 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     '      let audioLiteUnlocked = false;',
     '      let audioLiteEventCount = 0;',
     '      let audioLiteContext = null;',
+    ...(audioBrowserPreviewEnabled
+      ? ['      let abpC=0,abpX=undefined;']
+      : []),
     ...(browserUiInputPreviewEnabled
       ? ['      let uiI=uiP.focusedActionIndex; const uiScreen=uiP.focusedScreenId,uiA=uiP.actionCandidates.map((a)=>({...a}));']
       : []),
@@ -1764,7 +1860,7 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     '          drawCalls.push({ ...initialDrawCalls[index] });',
     '        }',
     ...(spriteAnimationEnabled
-      ? ['        spriteAnimationTimeMs = 0;']
+      ? ['        spriteAnimationTimeMs = 0;', '        spriteAnimationLastFrameTimeMs = null;']
       : []),
     '        inputCount = 0;',
     '        blockedMoveCount = 0;',
@@ -1850,6 +1946,13 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
           '      function recordAudioLiteTrigger() {}',
           '      function updateAudioLiteEventCount() {}'
         ]),
+    ...(audioBrowserPreviewEnabled
+      ? [
+          '      function abpI(){if(abpX!==undefined)return;const A=globalThis.AudioContext||globalThis.webkitAudioContext;if(typeof A==="function"){try{abpX=new A();}catch{abpX=false;}}else{abpX=false;}}',
+          '      function abpP(id){abpI();if(!abpX?.createOscillator)return false;try{if(abpX.state==="suspended")abpX.resume()?.catch?.(()=>abpStatus.textContent="Audio unavailable.");const o=abpX.createOscillator(),g=abpX.createGain(),f={"scene.start":220,"ui.navigate":392,"ui.activate":494,"player.move":330,"player.blocked":164,"manual.preview":440}[id]??220;o.type=id==="scene.start"?"triangle":"square";o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(abpX.destination);o.start(abpX.currentTime);o.stop(abpX.currentTime+.08);return true;}catch{return false;}}',
+          '      function abp(id){if(!abpBtns.has(id))return;abpC+=1;abpStatus.textContent=(abpP(id)?"Preview: ":"Audio unavailable: ")+id+" ("+abpC+").";}'
+        ]
+      : []),
     '      function resetControlledPosition() {',
     '        if (controllableIndex === -1 || initialControlledPosition === null) {',
     '          return;',
@@ -1951,6 +2054,9 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     '          return;',
     '        }',
     '        redrawLoopPaused = nextPaused;',
+    ...(spriteAnimationEnabled
+      ? ['        spriteAnimationLastFrameTimeMs = null;']
+      : []),
     '        if (redrawLoopPaused) {',
     '          if (animationFrameHandle !== null) {',
     '            cancelAnimationFrame(animationFrameHandle);',
@@ -2031,10 +2137,26 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     '          canvas.focus();',
     '        });',
     '      }',
+    ...(audioBrowserPreviewEnabled
+      ? [
+          '      for (const [eventId, button] of abpBtns.entries()) {',
+          '        if (!button) {',
+          '          continue;',
+          '        }',
+          '        button.addEventListener("click", () => {',
+          '          abp(eventId);',
+          '          canvas.focus();',
+          '        });',
+          '      }'
+        ]
+      : []),
     '      canvas.addEventListener("keydown", (event) => {',
     ...(browserUiInputPreviewEnabled
       ? [
           '        if (uiKey(event)) {',
+          ...(audioBrowserPreviewEnabled
+            ? ['          abp(event.code === "Enter" || event.code === "NumpadEnter" || event.code === "Space" ? "ui.activate" : "ui.navigate");']
+            : []),
           '          lastInput = event.code || "unknown";',
           '          lastResult = "ui-preview";',
           '          updateGameplayHud();',
@@ -2064,6 +2186,9 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     '          blockedMoveCount += 1;',
     '          lastResult = "blocked";',
     '          recordAudioLiteTrigger("onBlockedMove");',
+    ...(audioBrowserPreviewEnabled
+      ? ['          abp("player.blocked");']
+      : []),
     '          redraw();',
     '          updateGameplayHud();',
     '          return;',
@@ -2073,6 +2198,9 @@ export function renderBrowserPlayableDemoHtmlV1({ title, renderSnapshot, metadat
     '        inputCount += 1;',
     '        lastResult = "moved";',
     '        recordAudioLiteTrigger("onMove");',
+    ...(audioBrowserPreviewEnabled
+      ? ['        abp("player.move");']
+      : []),
     '        redraw();',
     '        updateGameplayHud();',
     '      });',

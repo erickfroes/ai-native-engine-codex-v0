@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revisar etapa da engine"
+  short_description: "Revise o diff, riscos e evidências sem editar"
+  default_prompt: "Use $review-engine-slice para revisar esta etapa em modo somente leitura e identificar o que falta antes do fechamento."

@@ -38,6 +38,9 @@ Schema formal: `docs/schemas/system-phase-registry-v1.schema.json`.
 - `input.keyboard` -> `input`
 - `networking.replication` -> `networking`
 
+O lookup de fases tambem usa apenas nomes proprios do registro. Nomes herdados
+de `Object.prototype` nao recebem fase no preview.
+
 ## Evolução futura
 
 Fases/prioridades reais de execução podem ser introduzidas em evolução separada (ex.: scheduler v2), preservando contratos v1 atuais.

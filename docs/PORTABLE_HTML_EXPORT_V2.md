@@ -95,6 +95,7 @@ O MCP valida `scenePath`, `outputPath`, `assetManifestPath` e `atlasMaterialMani
 - `assetManifestPath` continua opt-in.
 - `atlasMaterialManifestPath` tambem e opt-in e e mutuamente exclusivo com `assetManifestPath`.
 - Quando `assetManifestPath` esta presente, drawCalls `sprite` recebem `assetSrc` inline como `data:` URL.
+- Na materializacao H06, sprites com o mesmo `assetSrc` textual compartilham uma Promise de leitura apenas durante aquela chamada; outra materializacao le novamente. Isso reduz I/O concorrente sem mudar as data URLs ou o HTML.
 - Quando `atlasMaterialManifestPath` esta presente, `visual.sprite.fields.atlasBindingId` corresponde a `sprites[].id`; o export resolve o sprite para o asset do atlas, embute esse atlas como `data:` URL e coloca source rect em `metadata.atlasMaterial`.
 - `visual.sprite.fields.assetId` continua obrigatorio e preserva fallback sem manifesto; usar `assetId` como binding logico de atlas e apenas compatibilidade legado.
 - `metadata.atlasMaterial` carrega `atlasRegionBindingContractVersion: 1`, `hashAlgorithm: "sha256"`, `bindingHash` e `bindingSource` por sprite.

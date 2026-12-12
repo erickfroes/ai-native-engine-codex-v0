@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contratos do engine"
+  short_description: "Valide schemas, cenas e argumentos MCP"
+  default_prompt: "Use $harden-engine-contracts para reproduzir e corrigir uma entrada invalida aceita pelo engine."

@@ -12,7 +12,18 @@
     "describe:scene": "node ./engine/runtime/src/cli.mjs describe-scene",
     "validate:scenes": "node ./engine/runtime/src/cli.mjs validate-all-scenes ./scenes",
     "mcp:server": "node ./tools/mcp-server/src/index.mjs",
+    "verify:codex": "node --test tools/mcp-server/test/codex-integration.test.mjs",
+    "verify:codex:host": "node ./tools/skills/check-codex-host.mjs",
     "test": "node --test",
-    "smoke": "npm run validate:scene -- ./scenes/tutorial.scene.json && npm test"
+    "validate:skills": "node ./tools/skills/validate-skills.mjs",
+    "skills:next": "node ./tools/skills/read-recommended-slice.mjs",
+    "codex:progress": "node ./tools/skills/progress.mjs",
+    "codex:inventory": "node ./tools/skills/inventory.mjs",
+    "smoke": "npm run validate:scene -- ./scenes/tutorial.scene.json && npm test",
+    "smoke:h09:browser": "node ./tools/browser-h09-smoke.mjs",
+    "build:farol": "node ./games/farol-abissal/build.mjs",
+    "smoke:farol": "npm run build:farol && node ./tools/browser-farol-smoke.mjs",
+    "smoke:authoring:browser": "node ./tools/browser-authoring-repeat-smoke.mjs",
+    "bench:v2:export": "node ./tools/bench-v2-mini-export.mjs"
   }
 }

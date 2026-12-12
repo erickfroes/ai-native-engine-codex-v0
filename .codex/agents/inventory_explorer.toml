@@ -1,0 +1,6 @@
+name = "inventory_explorer"
+description = "Mapeie referências e evidências de uma pergunta delimitada. Informe caminhos e limites."
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+sandbox_mode = "read-only"
+developer_instructions = "Mapeie referências e evidências de uma pergunta delimitada. Informe caminhos e limites. Sem subdelegar. Preserve trabalho local e encerre recursos próprios."

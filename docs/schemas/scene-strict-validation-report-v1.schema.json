@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scene-strict-validation-report-v1.schema.json",
+  "title": "SceneStrictValidationReportV1",
+  "type": "object",
+  "required": ["sceneStrictValidationReportVersion", "scene", "valid", "errors", "warnings", "systems"],
+  "properties": {
+    "sceneStrictValidationReportVersion": { "const": 1 },
+    "scene": { "type": "string", "minLength": 1 },
+    "valid": { "type": "boolean" },
+    "errors": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+    "warnings": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "known"],
+        "properties": {
+          "name": { "type": "string" },
+          "known": { "type": "boolean" },
+          "delta": { "type": "integer" },
+          "deterministic": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "required": ["code", "path", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "system": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

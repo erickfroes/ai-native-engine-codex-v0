@@ -2,7 +2,11 @@ import { loadSchemaRegistry } from '../schema/registry.mjs';
 import { validateWithSchema } from '../schema/mini-json-schema.mjs';
 
 function sortByStringKey(items, key) {
-  return [...items].sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+  return [...items].sort((a, b) => {
+    const left = String(a[key]);
+    const right = String(b[key]);
+    return left < right ? -1 : left > right ? 1 : 0;
+  });
 }
 
 export function buildWorldSnapshotMessage(scene, options = {}) {

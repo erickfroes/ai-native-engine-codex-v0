@@ -52,3 +52,5 @@ Schema formal: `docs/schemas/scene-validation-report-v1.schema.json`.
 
 `validate-scene` / `validate_scene` preservam este contrato v1 como preflight minimo de arquivo, JSON e systems conhecidos. A validacao estrita por path (`validateSceneFile`) cobre schema, invariantes de componentes e resolucao segura de `entity.prefab` para consumidores como render/export/reports, mas nao e exposta por este contrato v1.
 
+H04A adiciona a superficie opt-in `validate-scene-strict` / `validate_scene_strict` com `SceneStrictValidationReport v1` proprio, documentado em `SCENE_STRICT_VALIDATION_REPORT_V1.md`. Este preflight v1 permanece o padrao.
+

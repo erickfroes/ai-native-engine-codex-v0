@@ -15,6 +15,7 @@ const tutorialScenePath = path.join(repoRoot, 'scenes', 'tutorial.scene.json');
 const missingSystemsPath = path.join(repoRoot, 'engine', 'runtime', 'test', 'fixtures', 'invalid_missing_systems.scene.json');
 const emptySystemsPath = path.join(repoRoot, 'engine', 'runtime', 'test', 'fixtures', 'invalid_empty_systems.scene.json');
 const unknownSystemPath = path.join(repoRoot, 'engine', 'runtime', 'test', 'fixtures', 'invalid_unknown_system.scene.json');
+const inheritedSystemsPath = path.join(repoRoot, 'engine', 'runtime', 'test', 'fixtures', 'invalid_inherited_systems.scene.json');
 const malformedPath = path.join(repoRoot, 'engine', 'runtime', 'test', 'fixtures', 'invalid_malformed.scene.json');
 const fileNotFoundPath = path.join(repoRoot, 'engine', 'runtime', 'test', 'fixtures', 'does-not-exist.scene.json');
 
@@ -102,6 +103,11 @@ async function assertCrossInterfaceReportSemantics(scenePath, expected) {
     const mcpReport = mcpResponse.result.structuredContent;
     assertSceneValidationReportV1(mcpReport);
 
+    if (expected.requireTransportFailure) {
+      assert.equal(cliResult.status, 1, cliResult.stderr);
+      assert.equal(mcpResponse.result.isError, true);
+    }
+
     assert.equal(runtimeReport.valid, expected.valid);
     assert.equal(cliReport.valid, expected.valid);
     assert.equal(mcpReport.valid, expected.valid);
@@ -137,6 +143,26 @@ test('scene validation report v1 is valid for tutorial scene across runtime, CLI
       ['networking.replication', true, 2]
     ]
   );
+});
+
+test('inherited names are unknown in runtime, CLI and MCP while registered systems remain known', async () => {
+  await assertCrossInterfaceReportSemantics(inheritedSystemsPath, {
+    valid: false, code: 'SCENE_SYSTEM_UNKNOWN', system: 'toString', requireTransportFailure: true
+  });
+  const report = await validateLoopScene(inheritedSystemsPath);
+  assert.deepEqual(report.errors.map(({ code, path, system }) => [code, path, system]), [
+    ['SCENE_SYSTEM_UNKNOWN', '$.systems[1]', 'toString'],
+    ['SCENE_SYSTEM_UNKNOWN', '$.systems[3]', 'constructor'],
+    ['SCENE_SYSTEM_UNKNOWN', '$.systems[5]', '__proto__']
+  ]);
+  assert.deepEqual(report.systems.map(({ name, known, delta }) => [name, known, delta]), [
+    ['core.loop', true, 1],
+    ['toString', false, undefined],
+    ['input.keyboard', true, 3],
+    ['constructor', false, undefined],
+    ['networking.replication', true, 2],
+    ['__proto__', false, undefined]
+  ]);
 });
 
 test('scene validation report v1 returns SCENE_FILE_NOT_FOUND for missing scene', async () => {

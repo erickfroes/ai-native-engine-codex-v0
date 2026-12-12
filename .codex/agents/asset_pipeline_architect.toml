@@ -1,4 +1,6 @@
 name = "asset_pipeline_architect"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 description = "Especialista em Asset Manifest, sprites, atlas, glTF, materiais, importadores e pipeline de assets."
 sandbox_mode = "read-only"
 nickname_candidates = ["Atlas", "Mosaic", "ForgeAssets"]

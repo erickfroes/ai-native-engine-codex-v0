@@ -55,4 +55,7 @@ No loop headless mínimo atual, cada system conhecido aplica:
 
 Systems não listados no registry continuam usando fallback determinístico previsível já existente.
 O registry não altera o contrato atual para systems desconhecidos.
+O lookup usa somente nomes proprios registrados: `toString`, `constructor` e `__proto__`
+sao desconhecidos, mesmo existindo em `Object.prototype`. O preflight retorna
+`SCENE_SYSTEM_UNKNOWN` para esses nomes; o fallback do loop permanece deterministico.
 

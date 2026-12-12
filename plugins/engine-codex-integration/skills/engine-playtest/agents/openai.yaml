@@ -1,0 +1,4 @@
+interface:
+  display_name: "Testar Lantern Trail"
+  short_description: "Verifique a transição do jogo de referência por MCP"
+  default_prompt: "Use $engine-playtest para validar as cenas do Lantern Trail e conferir o estado final pelo MCP."

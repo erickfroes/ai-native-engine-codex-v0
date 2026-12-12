@@ -1,0 +1,201 @@
+{
+  "baselineVersion": 1,
+  "prefab": {
+    "canonicalSha256": "6eb60e6dd2c0688aa2e00564a345b45f060fc2d52944552b8b1e1143859c254e"
+  },
+  "scenes": {
+    "closed": {
+      "visual": {
+        "visualRegressionBaselineReportVersion": 1,
+        "scene": "codex-authoring-repeat-closed",
+        "tick": 0,
+        "viewport": {
+          "width": 320,
+          "height": 180
+        },
+        "renderSnapshotVersion": 1,
+        "svgVersion": 1,
+        "hashAlgorithm": "sha256",
+        "snapshotHash": "542eeaa81fe69bb9268c4decf361b86fe5bc21e223134a990d6d1d44dfbd5c06",
+        "svgHash": "2b5a1c2ca72617d68121e1e080a7388f8163bbb591830a0b5b78c0eb97d31cd0",
+        "drawCallCount": 2,
+        "drawCallsByKind": {
+          "rect": 2,
+          "sprite": 0
+        },
+        "layers": [
+          {
+            "layer": 2,
+            "count": 1
+          },
+          {
+            "layer": 3,
+            "count": 1
+          }
+        ],
+        "uniqueSpriteAssetIds": []
+      },
+      "prefabUsage": {
+        "prefabUsageReportVersion": 2,
+        "scene": "codex-authoring-repeat-closed",
+        "prefabs": [
+          {
+            "entityId": "gate.corridor",
+            "entityPath": "$.entities[1]",
+            "prefab": "./prefabs/corridor-gate.prefab.json",
+            "prefabName": "corridor.gate",
+            "prefabVersion": 1,
+            "components": [
+              {
+                "kind": "transform",
+                "source": "prefab",
+                "sourceComponentPath": "$.components[0]",
+                "resolvedComponentPath": "$.entities[1].components[0]"
+              },
+              {
+                "kind": "visual.sprite",
+                "source": "prefab",
+                "sourceComponentPath": "$.components[1]",
+                "resolvedComponentPath": "$.entities[1].components[1]"
+              },
+              {
+                "kind": "collision.bounds",
+                "source": "prefab",
+                "sourceComponentPath": "$.components[2]",
+                "resolvedComponentPath": "$.entities[1].components[2]"
+              }
+            ],
+            "overriddenComponents": [],
+            "overrides": []
+          }
+        ]
+      },
+      "movement": {
+        "movementBlockingReportVersion": 1,
+        "scene": "codex-authoring-repeat-closed",
+        "entityId": "player.hero",
+        "inputIntentTick": 1,
+        "attemptedMove": {
+          "x": 1,
+          "y": 0
+        },
+        "from": {
+          "x": 0,
+          "y": 0
+        },
+        "candidate": {
+          "x": 1,
+          "y": 0
+        },
+        "final": {
+          "x": 0,
+          "y": 0
+        },
+        "blocked": true,
+        "blockingEntities": [
+          "gate.corridor"
+        ]
+      }
+    },
+    "open": {
+      "visual": {
+        "visualRegressionBaselineReportVersion": 1,
+        "scene": "codex-authoring-repeat-open",
+        "tick": 0,
+        "viewport": {
+          "width": 320,
+          "height": 180
+        },
+        "renderSnapshotVersion": 1,
+        "svgVersion": 1,
+        "hashAlgorithm": "sha256",
+        "snapshotHash": "101e2cce49fd46a2bf373a45fb506a0075c113a63ee3f933389e3eac0049f054",
+        "svgHash": "bbaa884394f308b343f9f6619d28c8637a3751f7cc68cc6a3f6b94bb02693012",
+        "drawCallCount": 2,
+        "drawCallsByKind": {
+          "rect": 2,
+          "sprite": 0
+        },
+        "layers": [
+          {
+            "layer": 2,
+            "count": 1
+          },
+          {
+            "layer": 3,
+            "count": 1
+          }
+        ],
+        "uniqueSpriteAssetIds": []
+      },
+      "prefabUsage": {
+        "prefabUsageReportVersion": 2,
+        "scene": "codex-authoring-repeat-open",
+        "prefabs": [
+          {
+            "entityId": "gate.corridor",
+            "entityPath": "$.entities[1]",
+            "prefab": "./prefabs/corridor-gate.prefab.json",
+            "prefabName": "corridor.gate",
+            "prefabVersion": 1,
+            "components": [
+              {
+                "kind": "transform",
+                "source": "prefab",
+                "sourceComponentPath": "$.components[0]",
+                "resolvedComponentPath": "$.entities[1].components[0]"
+              },
+              {
+                "kind": "visual.sprite",
+                "source": "prefab",
+                "sourceComponentPath": "$.components[1]",
+                "resolvedComponentPath": "$.entities[1].components[1]"
+              },
+              {
+                "kind": "collision.bounds",
+                "source": "entity",
+                "sourceComponentPath": "$.entities[1].components[0]",
+                "resolvedComponentPath": "$.entities[1].components[2]"
+              }
+            ],
+            "overriddenComponents": [
+              "collision.bounds"
+            ],
+            "overrides": [
+              {
+                "kind": "collision.bounds",
+                "entityComponentPath": "$.entities[1].components[0]",
+                "prefabComponentPath": "$.components[2]",
+                "resolvedComponentPath": "$.entities[1].components[2]"
+              }
+            ]
+          }
+        ]
+      },
+      "movement": {
+        "movementBlockingReportVersion": 1,
+        "scene": "codex-authoring-repeat-open",
+        "entityId": "player.hero",
+        "inputIntentTick": 1,
+        "attemptedMove": {
+          "x": 1,
+          "y": 0
+        },
+        "from": {
+          "x": 0,
+          "y": 0
+        },
+        "candidate": {
+          "x": 1,
+          "y": 0
+        },
+        "final": {
+          "x": 1,
+          "y": 0
+        },
+        "blocked": false,
+        "blockingEntities": []
+      }
+    }
+  }
+}

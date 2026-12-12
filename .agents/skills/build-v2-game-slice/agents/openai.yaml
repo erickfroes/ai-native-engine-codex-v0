@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integracao de jogo V2"
+  short_description: "Integre um fluxo jogavel pequeno da V2"
+  default_prompt: "Use $build-v2-game-slice para planejar o menor fluxo de jogo integrado permitido pelo roadmap."

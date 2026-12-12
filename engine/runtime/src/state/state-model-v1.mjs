@@ -7,11 +7,8 @@ function cloneStable(value) {
 
   if (value && typeof value === 'object') {
     const keys = Object.keys(value).sort();
-    const cloned = {};
-    for (const key of keys) {
-      cloned[key] = cloneStable(value[key]);
-    }
-    return cloned;
+    // Keep authored keys as own data properties on ordinary objects.
+    return Object.fromEntries(keys.map((key) => [key, cloneStable(value[key])]));
   }
 
   return value;
@@ -36,11 +33,10 @@ function toEntityState(entity) {
       return left[2] - right[2];
     });
 
-  const components = {};
-  for (const [componentName, componentData] of componentEntries) {
+  const components = Object.fromEntries(componentEntries.map(([componentName, componentData]) => {
     const { kind, ...componentPayload } = componentData ?? {};
-    components[componentName] = cloneStable(componentPayload);
-  }
+    return [componentName, cloneStable(componentPayload)];
+  }));
 
   return {
     id: entity.id,

@@ -1,0 +1,19 @@
+{
+  "assetManifestVersion": 1,
+  "assets": [
+    {
+      "id": "mar",
+      "type": "image",
+      "src": "mar.png",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": "nina",
+      "type": "image",
+      "src": "nina.png",
+      "width": 1536,
+      "height": 1024
+    }
+  ]
+}

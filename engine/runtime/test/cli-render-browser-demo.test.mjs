@@ -37,6 +37,8 @@ const audioLiteSfxScenePath = path.join(
   'fixtures',
   'audio-lite-sfx.scene.json'
 );
+const audioGameFeedbackScenePath = path.join(repoRoot, 'scenes', 'audio-game-feedback.scene.json');
+const audioGameFeedbackEventBankPath = path.join(repoRoot, 'scenes', 'audio-game-feedback.audio-event-bank.json');
 const spriteAnimationIdleScenePath = path.join(
   repoRoot,
   'engine',
@@ -517,6 +519,90 @@ test('render-browser-demo --audio-lite embeds Audio Lite metadata and controls',
   assert.match(payload.html, /"trigger":"onMove"/);
   assert.match(payload.html, /"code":"AUDIO_CLIP_SRC_MISSING"/);
   assertNoForbiddenBrowserDemoHtmlSurface(payload.html);
+});
+
+test('render-browser-demo --audio-event-bank accepts Audio Browser Preview v1 opt-in without enabling Audio Lite', () => {
+  const result = runCli([
+    'render-browser-demo',
+    audioGameFeedbackScenePath,
+    '--audio-event-bank',
+    audioGameFeedbackEventBankPath,
+    '--json'
+  ]);
+
+  assert.equal(result.status, 0, result.stderr);
+
+  const payload = JSON.parse(result.stdout);
+  assertBrowserDemoEnvelopeShape(payload, { hasOutputPath: false });
+  assert.equal(payload.scene, 'audio-game-feedback');
+  assertBrowserDemoHtmlSurface(payload.html);
+  assert.match(payload.html, /id="browser-audio-preview"/);
+  assert.match(payload.html, /browser-audio-preview-event-scene\.start/);
+  assert.match(payload.html, /browser-audio-preview-event-ui\.navigate/);
+  assert.match(payload.html, /browser-audio-preview-event-ui\.activate/);
+  assert.match(payload.html, /browser-audio-preview-event-player\.move/);
+  assert.match(payload.html, /browser-audio-preview-event-player\.blocked/);
+  assert.match(payload.html, /browser-audio-preview-event-manual\.preview/);
+  assert.doesNotMatch(payload.html, /"audioLite":/);
+  assert.doesNotMatch(payload.html, /browser-audio-lite/);
+  assertNoForbiddenBrowserDemoHtmlSurface(payload.html);
+});
+
+test('render-browser-demo fails predictably when --audio-event-bank is present with an empty path value', () => {
+  const result = runCli([
+    'render-browser-demo',
+    audioGameFeedbackScenePath,
+    '--audio-event-bank',
+    ''
+  ]);
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /render-browser-demo: --audio-event-bank must be a non-empty string/);
+});
+
+test('render-browser-demo rejects --audio-lite together with --audio-event-bank', () => {
+  const result = runCli([
+    'render-browser-demo',
+    audioGameFeedbackScenePath,
+    '--audio-event-bank',
+    audioGameFeedbackEventBankPath,
+    '--audio-lite',
+    '--json'
+  ]);
+
+  assert.notEqual(result.status, 0);
+  assert.match(
+    result.stderr,
+    /render-browser-demo: --audio-lite cannot be combined with --audio-event-bank in Audio Browser Preview v1/
+  );
+});
+
+test('export-html-game rejects --audio-event-bank because the flag is Browser Demo-only', () => {
+  const result = runCli([
+    'export-html-game',
+    tutorialScenePath,
+    '--out',
+    path.join(os.tmpdir(), 'audio-event-bank-export.html'),
+    '--audio-event-bank',
+    audioGameFeedbackEventBankPath
+  ]);
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /export-html-game: --audio-event-bank is only supported by render-browser-demo/);
+});
+
+test('export-portable-html-game rejects --audio-event-bank because the flag is Browser Demo-only', () => {
+  const result = runCli([
+    'export-portable-html-game',
+    audioGameFeedbackScenePath,
+    '--out',
+    path.join(os.tmpdir(), 'audio-event-bank-portable-export.html'),
+    '--audio-event-bank',
+    audioGameFeedbackEventBankPath
+  ]);
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /export-portable-html-game: --audio-event-bank is only supported by render-browser-demo/);
 });
 
 test('render-browser-demo leaves Sprite Animation metadata out without --sprite-animation', () => {

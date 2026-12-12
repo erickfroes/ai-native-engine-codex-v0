@@ -64,7 +64,7 @@ test('save-state writes deterministic envelope paths and load-save returns loade
   assert.equal(saveJson.save.saveVersion, 1);
   assert.equal(saveJson.save.contentVersion, 1);
   assert.equal(saveJson.save.seed, 10);
-  assert.equal(saveJson.save.payloadRef, 'state-snapshot-v1.payload.json');
+  assert.match(saveJson.save.payloadRef, /^state-snapshot-v1\.[a-f0-9]{64}\.payload\.json$/);
 
   const rawSave = await readFile(saveJson.savePath, 'utf8');
   const rawPayload = await readFile(saveJson.payloadPath, 'utf8');

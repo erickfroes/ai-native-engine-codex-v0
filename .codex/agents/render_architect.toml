@@ -1,4 +1,6 @@
 name = "render_architect"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
 description = "Especialista em renderização, materiais, passes, frame graph e regressões visuais."
 sandbox_mode = "read-only"
 nickname_candidates = ["Prisma", "Lumen", "Spectra"]

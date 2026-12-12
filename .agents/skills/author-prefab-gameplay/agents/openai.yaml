@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autoria de prefab e gameplay"
+  short_description: "Componha cena, prefab e mecanica existente"
+  default_prompt: "Use $author-prefab-gameplay para criar uma cena pequena com prefab, validar por MCP e demonstrar o comportamento autorado."

@@ -2,6 +2,11 @@ export { loadSchemaRegistry, getRepoRoot } from './schema/registry.mjs';
 export { validateSceneFile, formatValidationReport } from './scene/validate-scene.mjs';
 export { validateLoopScene, formatSceneValidationReportV1 } from './scene/validate-loop-scene.mjs';
 export {
+  buildSceneStrictValidationReportV1,
+  formatSceneStrictValidationReportV1,
+  SCENE_STRICT_VALIDATION_REPORT_VERSION
+} from './scene/build-scene-strict-validation-report-v1.mjs';
+export {
   buildSceneTransitionReportV1,
   SCENE_TRANSITION_REPORT_VERSION
 } from './scene/build-scene-transition-report-v1.mjs';
@@ -80,6 +85,13 @@ export {
 } from './export/portable-html-export-v2.mjs';
 export { materializePortableExportAssetSrcV2 } from './render/materialize-portable-export-asset-src-v2.mjs';
 export {
+  V2_GAME_EXPORT_VERSION,
+  loadV2GamePackV1,
+  runV2GameFlowV1,
+  buildPortableV2GameV1,
+  exportPortableV2GameV1
+} from './game/v2-game-export-v1.mjs';
+export {
   createStateModelV1FromScene,
   createInitialStateFromScene,
   snapshotStateV1
@@ -113,6 +125,12 @@ export {
   AUDIO_EVENT_BANK_MANIFEST_VERSION,
   AUDIO_EVENT_BANK_REPORT_VERSION
 } from './audio/build-audio-event-bank-report-v1.mjs';
+export {
+  buildAudioBrowserPreviewMetadataV1,
+  createAudioBrowserPreviewMetadataV1FromReport,
+  AUDIO_BROWSER_PREVIEW_VERSION,
+  AUDIO_BROWSER_PREVIEW_SUPPORTED_EVENT_IDS
+} from './audio/build-audio-browser-preview-metadata-v1.mjs';
 export { buildUiSystemReportV1 } from './ui/build-ui-system-report-v1.mjs';
 export {
   buildUiNavigationFocusReportV1,

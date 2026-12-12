@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "metadata": { "name": "invalid-strict-combined" },
+  "systems": ["core.loop", "unknown.system"],
+  "entities": [
+    {
+      "id": "same",
+      "components": [
+        { "kind": "transform", "version": 1, "replicated": false, "fields": {} }
+      ]
+    },
+    {
+      "id": "same",
+      "components": [
+        { "kind": "transform", "version": 1, "replicated": false, "fields": {} },
+        { "kind": "transform", "version": 1, "replicated": false, "fields": {} }
+      ]
+    }
+  ]
+}

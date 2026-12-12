@@ -28,6 +28,8 @@ export function getSystemRegistryV1() {
 }
 
 export function getKnownSystemDefinition(systemName) {
-  return SYSTEM_DEFINITION_BY_NAME[systemName];
+  return Object.hasOwn(SYSTEM_DEFINITION_BY_NAME, systemName)
+    ? SYSTEM_DEFINITION_BY_NAME[systemName]
+    : undefined;
 }
 

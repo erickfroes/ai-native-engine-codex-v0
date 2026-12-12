@@ -119,7 +119,7 @@ test('save_state_snapshot and load_save stay small and predictable on the happy 
     assert.equal(saveResponse.result.structuredContent.save.saveVersion, 1);
     assert.equal(saveResponse.result.structuredContent.save.contentVersion, 1);
     assert.equal(saveResponse.result.structuredContent.save.seed, 10);
-    assert.equal(saveResponse.result.structuredContent.save.payloadRef, 'state-snapshot-v1.payload.json');
+    assert.match(saveResponse.result.structuredContent.save.payloadRef, /^state-snapshot-v1\.[a-f0-9]{64}\.payload\.json$/);
     assert.match(saveResponse.result.structuredContent.save.checksum, /^sha256:[a-f0-9]{64}$/);
 
     const loadResponse = await client.request('tools/call', {

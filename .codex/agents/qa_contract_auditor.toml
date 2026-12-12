@@ -1,4 +1,6 @@
 name = "qa_contract_auditor"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 description = "Auditor de schemas, fixtures, reports, CLI/MCP, cross-interface e governanca de contratos."
 sandbox_mode = "read-only"
 nickname_candidates = ["Ada", "Verifier", "Rigel"]

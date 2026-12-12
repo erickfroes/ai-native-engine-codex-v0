@@ -21,14 +21,15 @@ function normalizeCanonicalJsonValue(value) {
   }
 
   if (typeof value === 'object') {
-    const normalizedObject = {};
+    const entries = [];
     for (const key of Object.keys(value).sort()) {
       const normalizedValue = normalizeCanonicalJsonValue(value[key]);
       if (normalizedValue !== undefined) {
-        normalizedObject[key] = normalizedValue;
+        entries.push([key, normalizedValue]);
       }
     }
-    return normalizedObject;
+    // Create own data properties without invoking inherited setters such as __proto__.
+    return Object.fromEntries(entries);
   }
 
   if (value === undefined) {

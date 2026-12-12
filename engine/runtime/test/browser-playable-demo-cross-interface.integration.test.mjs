@@ -9,6 +9,7 @@ import {
   buildRenderSnapshotV1,
   renderBrowserPlayableDemoHtmlV1,
   createBrowserPlayableDemoMetadataV1,
+  buildAudioBrowserPreviewMetadataV1,
   materializeBrowserDemoAssetSrcV1,
   BROWSER_PLAYABLE_DEMO_VERSION
 } from '../src/index.mjs';
@@ -17,9 +18,14 @@ const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '../../..');
 const cliPath = path.join(repoRoot, 'engine', 'runtime', 'src', 'cli.mjs');
 const mcpServerPath = path.join(repoRoot, 'tools', 'mcp-server', 'src', 'index.mjs');
+const AUDIO_BROWSER_PREVIEW_DELTA_BUDGET_BYTES = 3 * 1024;
 const BROWSER_UI_INPUT_PREVIEW_DELTA_BUDGET_BYTES = 3 * 1024;
 const tutorialScenePath = path.join(repoRoot, 'scenes', 'tutorial.scene.json');
 const v1Small2dScenePath = path.join(repoRoot, 'scenes', 'v1-small-2d.scene.json');
+const audioGameFeedbackScenePath = path.join(repoRoot, 'scenes', 'audio-game-feedback.scene.json');
+const audioGameFeedbackSceneMcpPath = './scenes/audio-game-feedback.scene.json';
+const audioGameFeedbackEventBankPath = path.join(repoRoot, 'scenes', 'audio-game-feedback.audio-event-bank.json');
+const audioGameFeedbackEventBankMcpPath = './scenes/audio-game-feedback.audio-event-bank.json';
 const spriteScenePath = path.join(repoRoot, 'fixtures', 'assets', 'sprite.scene.json');
 const validAssetManifestPath = path.join(repoRoot, 'fixtures', 'assets', 'valid.asset-manifest.json');
 const visualSpriteScenePath = path.join(repoRoot, 'fixtures', 'assets', 'visual-sprite.scene.json');
@@ -314,6 +320,99 @@ test('browser playable demo default keeps empty drawCalls aligned across runtime
     assert.doesNotMatch(runtimeEnvelope.html, /"audioLite":/);
     assert.doesNotMatch(runtimeEnvelope.html, /"uiSystem":/);
     assert.doesNotMatch(runtimeEnvelope.html, /"spriteAnimation":/);
+  } finally {
+    await mcp.close();
+  }
+});
+
+test('browser playable demo Audio Browser Preview v1 opt-in stays aligned across runtime, CLI and MCP', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const defaultRuntimeEnvelope = {
+    browserDemoVersion: BROWSER_PLAYABLE_DEMO_VERSION,
+    scene: snapshot.scene,
+    tick: snapshot.tick,
+    html: renderBrowserPlayableDemoHtmlV1({
+      title: `${snapshot.scene} Browser Playable Demo`,
+      renderSnapshot: snapshot,
+      metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot)
+    })
+  };
+  const runtimeEnvelope = {
+    browserDemoVersion: BROWSER_PLAYABLE_DEMO_VERSION,
+    scene: snapshot.scene,
+    tick: snapshot.tick,
+    html: renderBrowserPlayableDemoHtmlV1({
+      title: `${snapshot.scene} Browser Playable Demo`,
+      renderSnapshot: snapshot,
+      metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot, {
+        audioBrowserPreview: await buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+          sceneAbsolutePath: audioGameFeedbackScenePath
+        })
+      })
+    })
+  };
+
+  const cliResult = runCli([
+    'render-browser-demo',
+    audioGameFeedbackScenePath,
+    '--audio-event-bank',
+    audioGameFeedbackEventBankPath,
+    '--json'
+  ]);
+
+  assert.equal(cliResult.status, 0, cliResult.stderr);
+  const cliEnvelope = JSON.parse(cliResult.stdout);
+
+  const mcp = createMcpClient();
+  try {
+    const initResponse = await mcp.request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'node-test', version: '1.0.0' }
+    });
+    assert.equal(initResponse.result.protocolVersion, '2025-06-18');
+    mcp.notify('notifications/initialized');
+
+    const mcpResponse = await mcp.request('tools/call', {
+      name: 'render_browser_demo',
+      arguments: {
+        path: audioGameFeedbackSceneMcpPath,
+        audioEventBankPath: audioGameFeedbackEventBankMcpPath
+      }
+    });
+
+    assert.equal(mcpResponse.result.isError, false);
+    const mcpEnvelope = mcpResponse.result.structuredContent;
+
+    assertBrowserDemoEnvelope(runtimeEnvelope, {
+      expectedScene: 'audio-game-feedback',
+      expectedTick: 0
+    });
+    assertBrowserDemoEnvelope(cliEnvelope, {
+      expectedScene: 'audio-game-feedback',
+      expectedTick: 0
+    });
+    assertBrowserDemoEnvelope(mcpEnvelope, {
+      expectedScene: 'audio-game-feedback',
+      expectedTick: 0
+    });
+    assert.deepEqual(runtimeEnvelope, cliEnvelope);
+    assert.deepEqual(runtimeEnvelope, mcpEnvelope);
+    assert.match(runtimeEnvelope.html, /id="browser-audio-preview"/);
+    assert.match(runtimeEnvelope.html, /browser-audio-preview-event-scene\.start/);
+    assert.match(runtimeEnvelope.html, /browser-audio-preview-event-ui\.navigate/);
+    assert.match(runtimeEnvelope.html, /browser-audio-preview-event-ui\.activate/);
+    assert.match(runtimeEnvelope.html, /browser-audio-preview-event-player\.move/);
+    assert.match(runtimeEnvelope.html, /browser-audio-preview-event-player\.blocked/);
+    assert.match(runtimeEnvelope.html, /browser-audio-preview-event-manual\.preview/);
+    assert.equal(
+      Buffer.byteLength(runtimeEnvelope.html, 'utf8') - Buffer.byteLength(defaultRuntimeEnvelope.html, 'utf8') <=
+        AUDIO_BROWSER_PREVIEW_DELTA_BUDGET_BYTES,
+      true
+    );
+    assert.doesNotMatch(runtimeEnvelope.html, /"audioLite":/);
+    assert.doesNotMatch(runtimeEnvelope.html, /browser-audio-lite/);
   } finally {
     await mcp.close();
   }
@@ -1065,6 +1164,51 @@ test('browser playable demo rejects Browser UI Input Preview v1 without uiSystem
     assert.match(
       mcpResponse.result.content[0].text,
       /render_browser_demo: `uiInputPreview` requires `uiSystem: true`\./
+    );
+  } finally {
+    await mcp.close();
+  }
+});
+
+test('browser playable demo rejects Audio Browser Preview v1 together with Audio Lite across CLI and MCP', async () => {
+  const cliResult = runCli([
+    'render-browser-demo',
+    audioGameFeedbackScenePath,
+    '--audio-event-bank',
+    audioGameFeedbackEventBankPath,
+    '--audio-lite',
+    '--json'
+  ]);
+
+  assert.notEqual(cliResult.status, 0);
+  assert.match(
+    cliResult.stderr,
+    /render-browser-demo: --audio-lite cannot be combined with --audio-event-bank in Audio Browser Preview v1/
+  );
+
+  const mcp = createMcpClient();
+  try {
+    const initResponse = await mcp.request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'node-test', version: '1.0.0' }
+    });
+    assert.equal(initResponse.result.protocolVersion, '2025-06-18');
+    mcp.notify('notifications/initialized');
+
+    const mcpResponse = await mcp.request('tools/call', {
+      name: 'render_browser_demo',
+      arguments: {
+        path: audioGameFeedbackSceneMcpPath,
+        audioEventBankPath: audioGameFeedbackEventBankMcpPath,
+        audioLite: true
+      }
+    });
+
+    assert.equal(mcpResponse.result.isError, true);
+    assert.match(
+      mcpResponse.result.content[0].text,
+      /render_browser_demo: `audioLite` cannot be combined with `audioEventBankPath` in Audio Browser Preview v1\./
     );
   } finally {
     await mcp.close();

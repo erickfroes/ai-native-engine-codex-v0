@@ -1,0 +1,4 @@
+interface:
+  display_name: "Implementacao de gameplay ECS"
+  short_description: "Implemente mecanicas nos systems do engine"
+  default_prompt: "Use $create-gameplay-system para implementar a mecanica autorizada, provar o efeito no consumidor e preservar os contratos existentes."

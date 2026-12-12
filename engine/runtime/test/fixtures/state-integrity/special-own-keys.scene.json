@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "metadata": { "name": "state-integrity", "__proto__": { "metadataMarker": true } },
+  "systems": ["core.loop", "networking.replication"],
+  "entities": [{
+    "id": "special.entity",
+    "components": [
+      { "kind": "__proto__", "version": 1, "replicated": true, "fields": { "value": 1 } },
+      { "kind": "constructor", "version": 1, "replicated": true, "fields": { "value": 2 } },
+      { "kind": "toString", "version": 1, "replicated": true, "fields": { "value": 3 } },
+      {
+        "kind": "custom.data", "version": 1, "replicated": true,
+        "fields": {
+          "__proto__": { "integrityMarker": "root" },
+          "constructor": { "prototype": { "integrityMarker": "constructor" } },
+          "toString": "own data",
+          "prototype": { "value": 4 },
+          "nested": { "__proto__": { "value": 5 }, "constructor": 6, "toString": 7 },
+          "items": [{ "__proto__": { "value": 8 }, "constructor": 9, "toString": 10 }]
+        }
+      }
+    ]
+  }]
+}

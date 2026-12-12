@@ -1,13 +1,13 @@
 {
   "name": "engine-codex-integration",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Skills reutilizáveis para operar o engine AI-native com Codex.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Engine Codex Integration",
     "shortDescription": "Workflows de engine para Codex",
-    "longDescription": "Pacote inicial de skills para bootstrap, gameplay e validação de um engine AI-native.",
-    "developerName": "OpenAI user project",
+    "longDescription": "Skills para iniciar a estrutura de um projeto e testar Lantern Trail em um checkout com o servidor MCP da AI-Native Engine.",
+    "developerName": "AI-Native Engine",
     "category": "Developer Tools",
     "capabilities": [
       "Read",

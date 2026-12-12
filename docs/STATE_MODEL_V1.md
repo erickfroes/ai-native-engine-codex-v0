@@ -41,6 +41,8 @@ Definir uma representação interna mínima de estado estruturado construída a 
 - `tick` inicial é `0`.
 - ordem de `entities` segue o Scene Document v1.
 - `components` são materializados como objeto indexado por `kind` e serializável.
+- A copia preserva chaves JSON proprias enumeraveis, inclusive `__proto__`, `constructor` e `toString`, em objetos aninhados e arrays. Componentes com esses nomes continuam dados proprios do dicionario.
+- Objetos copiados mantem `Object.prototype`; copiar uma chave nao pode acionar seu setter herdado nem modificar o prototipo de entrada/destino. A copia permanece independente da entrada.
 
 ## Compatibilidade
 

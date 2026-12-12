@@ -15,6 +15,7 @@ Definir uma demo interativa minima e autocontida no browser, derivada de `Render
 - `metadata.gameplayHud` e um envelope interno opcional do HTML, gerado apenas quando o fluxo opt-in pede HUD Lite local.
 - `metadata.playableSaveLoad` e um envelope interno opcional do HTML, gerado apenas quando o fluxo opt-in pede Playable Save/Load Lite local.
 - `metadata.audioLite` e um envelope interno opcional do HTML, gerado apenas quando o fluxo opt-in pede Audio Lite v1 diagnostico.
+- `metadata.audioBrowserPreview` e um envelope interno opcional do renderer, derivado de `Audio Browser Preview v1` e gerado apenas quando o fluxo opt-in pede preview local de bancos/eventos.
 - `metadata.spriteAnimation` e um envelope interno opcional do HTML, derivado de `SpriteAnimationReport v1` e gerado apenas quando o fluxo opt-in pede animacao local de sprites asset-backed.
 - `metadata.atlasMaterial` e um envelope interno opcional do HTML, derivado de `Atlas/Material Manifest v1` e gerado apenas quando o fluxo opt-in pede consumo sprite-only de atlas.
 - `metadata.uiSystem` e um envelope interno opcional do HTML, derivado de `UiSystemReport v1` e gerado apenas quando o fluxo opt-in pede UI System v1 visual.
@@ -41,7 +42,7 @@ Definir uma demo interativa minima e autocontida no browser, derivada de `Render
 - sem `movementBlocking`, o movimento local continua livre como antes;
 - faz redraw continuo e tambem logo apos cada input valido;
 - expoe controle local `Pause rendering` / `Resume rendering` para pausar ou retomar apenas o redraw loop;
-- o botao `Reset` restaura a posicao inicial do snapshot e zera o contador local de inputs;
+- o botao `Reset` restaura a posicao inicial do snapshot, zera o contador local de inputs e reinicia Sprite Animation opt-in no primeiro frame;
 - com `gameplayHud` opt-in, exibe Browser Gameplay HUD Lite com entidade controlada, tick do snapshot, posicao atual, inputs locais, movimentos bloqueados, ultimo input, ultimo resultado, rendering `running/paused` e movement blocking `enabled/disabled`;
 - sem `gameplayHud`, o HTML nao embute o bloco `browser-gameplay-hud` nem o payload `metadata.gameplayHud`;
 - com `gameplayHud` e sem `movementBlocking`, `blocked moves` permanece `0` e o HUD mostra movement blocking `disabled`;
@@ -51,6 +52,8 @@ Definir uma demo interativa minima e autocontida no browser, derivada de `Render
 - import restaura a posicao local do controlavel e atualiza o HUD quando ele esta ativo; se o JSON for invalido ou incompatível com a cena atual, a demo mostra erro curto e preserva o estado atual;
 - com `audioLite` opt-in, embute metadata de `audio.clip` e controles diagnosticos locais `Enable Audio Lite` e `Trigger manual cue`;
 - Audio Lite no browser nao forca autoplay; triggers so tentam emitir cue diagnostico apos gesto do usuario e usam fallback silencioso quando necessario;
+- com `audioBrowserPreview` opt-in, expoe botoes locais para `scene.start`, `ui.navigate`, `ui.activate`, `player.move`, `player.blocked` e `manual.preview`, reutilizando os keydowns locais do canvas quando esses caminhos ja existem na demo;
+- Audio Browser Preview no browser nao toca `src` real; usa cue diagnostico browser-local pequeno, sem `fetch`, URL remota ou autoplay;
 - com `spriteAnimation` opt-in, embute metadata de `visual.sprite.animation` e anima drawCalls `sprite` asset-backed por crop local de sprite-sheet;
 - sem `assetSrc` carregavel ou sem drawCall `sprite` compativel, Sprite Animation preserva o fallback visual atual;
 - com `atlasMaterial` opt-in, embute metadata de atlas/material e desenha drawCalls `sprite` por source rect do atlas, sem alterar `RenderSnapshot v1`;
@@ -70,8 +73,8 @@ Definir uma demo interativa minima e autocontida no browser, derivada de `Render
 
 ## CLI e MCP
 
-- CLI: `render-browser-demo <scene> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--atlas-material-manifest <path>] [--movement-blocking] [--gameplay-hud] [--playable-save-load] [--audio-lite] [--sprite-animation] [--ui-system] [--ui-input-preview] [--out <path>] [--json]`
-- MCP: `render_browser_demo(path, tick?, width?, height?, assetManifestPath?, atlasMaterialManifestPath?, movementBlocking?, gameplayHud?, playableSaveLoad?, audioLite?, spriteAnimation?, uiSystem?, uiInputPreview?)`
+- CLI: `render-browser-demo <scene> [--tick <n>] [--width <n>] [--height <n>] [--asset-manifest <path>] [--atlas-material-manifest <path>] [--movement-blocking] [--gameplay-hud] [--playable-save-load] [--audio-event-bank <path>] [--audio-lite] [--sprite-animation] [--ui-system] [--ui-input-preview] [--out <path>] [--json]`
+- MCP: `render_browser_demo(path, tick?, width?, height?, assetManifestPath?, atlasMaterialManifestPath?, movementBlocking?, gameplayHud?, playableSaveLoad?, audioEventBankPath?, audioLite?, spriteAnimation?, uiSystem?, uiInputPreview?)`
 
 Exemplo para gerar um arquivo HTML:
 
@@ -101,6 +104,12 @@ Exemplo com Audio Lite diagnostico opt-in:
 
 ```bash
 node ./engine/runtime/src/cli.mjs render-browser-demo ./engine/runtime/test/fixtures/audio-lite-sfx.scene.json --audio-lite --out ./tmp/audio-lite-browser-demo.html --json
+```
+
+Exemplo com Audio Browser Preview v1 local opt-in:
+
+```bash
+node ./engine/runtime/src/cli.mjs render-browser-demo ./scenes/audio-game-feedback.scene.json --audio-event-bank ./scenes/audio-game-feedback.audio-event-bank.json --out ./tmp/audio-browser-preview.html --json
 ```
 
 Exemplo com Sprite Animation v1 visual opt-in:
@@ -186,12 +195,22 @@ No CLI, `outputPath` so aparece quando `--out` e usado.
 - se `AudioContext` nao estiver disponivel ou for bloqueado, o HTML preserva fallback silencioso e o contador diagnostico.
 - nao usa `fetch`, rede, storage, scripts externos, imports dinamicos ou autoplay forcado.
 
+### Audio Browser Preview Local
+
+- `--audio-event-bank <manifest>` no CLI e `audioEventBankPath` no MCP embutem o preview local de `Audio Browser Preview v1`.
+- o preview deriva de `AudioEventBankReport v1`, mas permanece browser-only e pequeno.
+- o HTML renderiza botoes dedicados para `scene.start`, `ui.navigate`, `ui.activate`, `player.move`, `player.blocked` e `manual.preview`.
+- `ui.navigate`, `ui.activate`, `player.move` e `player.blocked` tambem podem ser disparados pelos keydowns locais da Browser Demo quando esses caminhos ja existem.
+- o cue local usa apenas oscillator diagnostico pequeno; nao toca `audio.clip.fields.src`, nao usa `fetch`, rede, imports dinamicos, storage ou autoplay.
+- `--audio-lite` e `--audio-event-bank` sao mutuamente exclusivos neste slice.
+- `export-html-game` e `export-portable-html-game` nao aceitam nem embutem Audio Browser Preview v1; `--audio-event-bank` fora de `render-browser-demo` falha de forma previsivel no CLI.
+
 ### Sprite Animation Local
 
 - `--sprite-animation` no CLI e `spriteAnimation: true` no MCP embutem metadata e animacao local de `Sprite Animation v1`.
 - o HTML deriva esse metadata de `SpriteAnimationReport v1`.
 - a animacao visual so afeta drawCalls `sprite` com `assetSrc` carregavel, normalmente quando `--asset-manifest` / `assetManifestPath` e fornecido.
-- o browser usa o timestamp do proprio `requestAnimationFrame` para avancar frame localmente, sem tocar no tick do engine.
+- o browser acumula deltas locais do `requestAnimationFrame`, sem tocar no tick do engine; `Reset` reinicia no primeiro frame e pausa/resume congela o relogio sem salto. Ver `docs/SPRITE_ANIMATION_V1.md`.
 - sem opt-in, o HTML nao embute `metadata.spriteAnimation`.
 
 ### Atlas/Material Local

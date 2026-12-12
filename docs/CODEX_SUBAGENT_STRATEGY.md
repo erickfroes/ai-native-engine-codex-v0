@@ -10,16 +10,11 @@ Este projeto deve ser desenvolvido com Codex como parceiro principal e subagente
 - `.codex/config.toml` define modelo, subagents e MCP local.
 - `tools/mcp-server/` expoe tools do engine para validacao/inspecao.
 
-## Principio de orquestracao
+## Operação econômica
 
-Cada pacote medio deve usar pelo menos:
+Use as skills globais codex-economy, codex-progress, codex-hygiene e codex-refine quando disponíveis. Standard, esforço médio. Sol 6.2 coordena o dia a dia e implementa com gameplay_worker. Para ciclos complexos selecione Astra 6.3 no host, também consultor engine_architect. Luna cobre inventory_explorer, economy_worker e revisão documental. Sol revisa contratos e Terra cobre render_architect. Confira disponibilidade no host. Assinatura, créditos extras e API têm contabilidade separada. Sem medição, deixe custos desconhecidos.
 
-1. `explorer` ou agente equivalente para mapear arquivos e contratos;
-2. agente de dominio para revisar design;
-3. `gameplay_worker` ou worker equivalente para implementar;
-4. `perf_auditor` ou `qa_contract_auditor` para revisar testes, determinismo e regressao.
-
-Se o pacote tocar handoff, roadmap, status ou continuidade, incluir tambem `docs_handoff_auditor`.
+Comece com ferramentas e trabalho direto. Nos pacotes médios ou grandes distribua investigações independentes entre até dois agentes simultâneos, incluindo docs_handoff_auditor para continuidade. Cada delegação recebe ID, objetivo, contexto e provas, dependências, arquivos exclusivos, aceite, limite, recursos a encerrar e entrega curta. Sem recursão. Só o orquestrador integra e registra eventos.
 
 ## Papeis atuais
 
@@ -36,40 +31,19 @@ Se o pacote tocar handoff, roadmap, status ou continuidade, incluir tambem `docs
 - `netcode_architect`: replication, authority, snapshots, rollback e multiplayer.
 - `docs_handoff_auditor`: README, STATUS, ROADMAP, handoff e checklists.
 
-## Padrao de pacote com subagentes
+## Checkpoint e recuperação
 
-Prompt deve declarar:
+Na implantação e após mudanças estruturais, `npm run codex:inventory -- 30` lista metadados sem ler conteúdo ou remover arquivos. Ajuste os dias para revisão de artefatos não rastreados. Idade não autoriza exclusão. Entre marcos, examine apenas deltas.
 
-- branch sugerida;
-- meta do pacote;
-- subagentes e responsabilidades;
-- commits esperados;
-- restricoes rigidas;
-- validacao final;
-- criterio de merge.
+O handoff concentra prioridade, backlog operacional, tentativas e decisões. ROADMAP mantém metas, STATUS resume marcos, SPEC dá a visão, module-contracts e schemas definem contratos, package.json define dependências e Git preserva histórico. Para /goal respeite escopo, orçamento e parada do usuário. Compare HEAD e git status -sb com o último recibo e confira diffs e entradas das provas.
 
-## Tamanho de PR recomendado
+Execute `npm run codex:progress`. O leitor reproduz eventos do handoff e confere o prefixo do título. Só o orquestrador acrescenta linhas por patch e atualiza a recomendação na mesma alteração. Em erro, preserve o sufixo, confira accepted e corrija a primeira linha inválida com a evidência original. Com bloco truncado restaure delimitadores antes de validar. O leitor não intercepta comandos nem comprova a veracidade das provas.
 
-- Hotfix: 1 commit.
-- Pacote normal: 3 a 6 commits.
-- Pacote grande: 7 a 10 commits, apenas se for coerente e testavel.
-
-Nao usar um unico commit gigante para runtime + CLI + MCP + docs + hardening.
-
-## Workflow local recomendado
-
-1. Criar worktree/branch pelo Codex ou Git.
-2. Rodar baseline:
-   - `npm test`
-   - `npm run validate:scenes`
-   - `npm run smoke`
-3. Rodar subagentes de mapeamento/design.
-4. Implementar pacote.
-5. Rodar testes focados.
-6. Rodar validacao final.
-7. Atualizar `docs/CODEX_HANDOFF.md` no mesmo pacote, removendo passos concluidos e reescrevendo a linha de seguimento com base no ultimo slice validado.
-8. Abrir PR.
-9. Merge somente com permissao explicita.
+- Defina id único, owner, acceptance, priority inteira menor primeiro e needs com IDs anteriores. Estime prioridade por caminho crítico, valor, risco, custo e capacidade. BACKLOG e DEFERRED aguardam READY. O leitor prefere VALIDATING, IN_PROGRESS e depois READY, com dependências concluídas. Desempate por ordem de entrada.
+- Registre mudanças com id, state e proof nova. READY → IN_PROGRESS → VALIDATING → DONE. Para reabrir DONE use READY com reason regression, requirement, dependency ou unmet e prova objetiva. Para bloqueio use BLOCKED e error com condição de retorno. Retome via READY com evidência.
+- Tentativa sem state usa id, action (comando ou auditoria), input (versão ou hash), hypothesis e error ou proof nova. Use nomes canônicos para comparar investigações, reversões e refinamentos. Após duas falhas ou repetição, inclua basis e hipótese inédita. Três falhas bloqueiam. Trocar owner não zera tentativas. Compare provas e descarte ganhos apenas aparentes em revisão.
+- Temporários mínimos por tarefa. Registre no evento caminho, responsável, finalidade, recursos, encerramento e retenção. Por padrão remova temporários próprios ao fim, preserve builds, logs, caches e relatórios até revisão ou prazo definido no evento. Simule antes, confira referências, processos, Git, conteúdo e recuperação. Sem cópias integrais, travessia de links, limpeza forçada ou exclusão por hash.
+- Use testes focados e gates do AGENTS.md na integração. Registre comandos, resultados e limites. Branch, worktree isolada, publicação e merge somente quando necessários e autorizados.
 
 ## MCP como ferramenta de agentes
 
@@ -83,37 +57,14 @@ Exemplos:
 - renderizar: `render_snapshot`, `render_svg`, `render_browser_demo`;
 - colisao: `inspect_collision_bounds`.
 
-## Skills prioritarias por versao
+## Escolha de skills por tarefa
 
-### V1 small 2D
+O [catálogo](ENGINE_SKILLS_PACKAGE.md) distingue operação atual e proposta. `continue-engine-slice` lê a prioridade. O autor escolhe o domínio e compartilha a base, o diff e as provas com quem usa `review-engine-slice`. O autor corrige achados confirmados e usa `close-engine-slice` para registrar o resultado. Uma revisão somente leitura termina no parecer.
 
-- `create-gameplay-system`
-- `import-asset-pack`
-- usar apenas workflows que preservem Scene Document v1, Browser Demo, templates e release checkpoint;
-- nao usar skill de UI system, audio, animation, prefab, editor ou pathfinding nesta fase release-checkpointed.
-
-### V2 indie 2D/2.5D
-
-- `author-ui-screen`
-- `create-prefab`
-- `create-scene-transition`
-- `create-animation-clip`
-- `build-asset-atlas`
-
-### V3 3D indie
-
-- `import-gltf-model`
-- `create-material`
-- `author-3d-scene`
-- `profile-render-frame`
-
-### V4+ AA/AAA
-
-- `build-editor-tool`
-- `profile-frame-budget`
-- `review-network-authority`
-- `run-visual-regression`
-- `audit-build-pipeline`
+- V1 em manutenção e V2 em desenvolvimento usam `author-prefab-gameplay`, `author-ui-screen`, `author-audio-feedback` e `import-asset-pack` para dados. `create-gameplay-system` cobre comportamento novo.
+- `compose-scene-flow` inspeciona composição. `build-v2-game-slice` cobre o fluxo operacional. `verify-browser-runtime` cobre o consumidor real.
+- `extend-engine-mcp` expõe uma operação de domínio. `harden-engine-contracts` trata aceitação indevida. `audit-engine-readiness` confronta uma versão com evidências.
+- Para V3–V6, `plan-engine-3d` desenha a prova. Importação glTF, edição de materiais, captura de GPU e simulação de rede permanecem propostas de workflows, dependentes de consumidores reais. Ver o [plano de produção](AAA_3D_PRODUCTION_PLAN.md).
 
 ## Criterio de qualidade AI-native
 

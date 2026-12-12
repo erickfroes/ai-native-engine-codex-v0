@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "v2-game-pack-v1.schema.json",
+  "title": "V2 Game Pack v1",
+  "type": "object",
+  "required": ["gameVersion", "id", "title", "entrySceneId", "assetManifestPath", "scenes"],
+  "properties": {
+    "gameVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "entrySceneId": { "type": "string", "minLength": 1 },
+    "assetManifestPath": { "type": "string", "minLength": 1 },
+    "scenes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "scenePath", "width", "height", "spawn"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "scenePath": { "type": "string", "minLength": 1 },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "spawn": { "$ref": "#/$defs/position" },
+          "exit": { "$ref": "#/$defs/position" },
+          "nextSceneId": { "type": "string", "minLength": 1 },
+          "goal": { "$ref": "#/$defs/position" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "position": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "v2-game-session-v1.schema.json",
+  "title": "V2 Game Session v1",
+  "type": "object",
+  "required": ["gameSessionVersion", "gameId", "phase", "sceneId", "position", "moves", "transitions"],
+  "properties": {
+    "gameSessionVersion": { "const": 1 },
+    "gameId": { "type": "string", "minLength": 1 },
+    "phase": { "enum": ["menu", "playing", "complete"] },
+    "sceneId": { "type": ["string", "null"] },
+    "position": {
+      "type": ["object", "null"],
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "moves": { "type": "integer", "minimum": 0 },
+    "transitions": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

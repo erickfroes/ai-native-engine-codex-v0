@@ -165,7 +165,11 @@ test('saveStateSnapshotV1 writes deterministic files and loadStateSnapshotSaveV1
   assert.equal(rawPayload, `${canonicalJSONStringify(snapshot)}\n`);
   assert.equal(rawSave, `${canonicalJSONStringify(saved.envelope)}\n`);
   assert.equal(saved.envelope.checksum, createSha256Checksum(snapshot));
-  assert.equal(saved.envelope.payloadRef, 'state-snapshot-v1.payload.json');
+  assert.equal(
+    saved.envelope.payloadRef,
+    `state-snapshot-v1.${createSha256Checksum(snapshot).slice('sha256:'.length)}.payload.json`
+  );
+  assert.equal(path.basename(saved.payloadPath), saved.envelope.payloadRef);
 
   const loaded = await loadStateSnapshotSaveV1(saved.savePath);
 

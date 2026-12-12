@@ -206,6 +206,7 @@ test('mcp server lists tools, validates scenes, emits snapshots and runs determi
     assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'movementBlocking'));
     assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'gameplayHud'));
     assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'playableSaveLoad'));
+    assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'audioEventBankPath'));
     assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'audioLite'));
     assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'spriteAnimation'));
     assert.ok(Object.prototype.hasOwnProperty.call(renderBrowserDemoTool.inputSchema.properties, 'uiSystem'));
@@ -978,6 +979,27 @@ test('mcp server lists tools, validates scenes, emits snapshots and runs determi
     assert.match(renderBrowserDemoWithAudioLiteResponse.result.structuredContent.html, /"clipId":"sfx\.step"/);
     assert.doesNotMatch(renderBrowserDemoWithAudioLiteResponse.result.structuredContent.html, /"movementBlocking":/);
 
+    const renderBrowserDemoWithAudioEventBankResponse = await client.request('tools/call', {
+      name: 'render_browser_demo',
+      arguments: {
+        path: './scenes/audio-game-feedback.scene.json',
+        audioEventBankPath: './scenes/audio-game-feedback.audio-event-bank.json'
+      }
+    });
+
+    assert.equal(renderBrowserDemoWithAudioEventBankResponse.result.isError, false);
+    assertBrowserDemoStructuredContent(renderBrowserDemoWithAudioEventBankResponse.result.structuredContent, {
+      scene: 'audio-game-feedback',
+      tick: 0,
+      controllableEntityId: 'player.hero',
+      width: 320,
+      height: 180
+    });
+    assert.match(renderBrowserDemoWithAudioEventBankResponse.result.structuredContent.html, /id="browser-audio-preview"/);
+    assert.match(renderBrowserDemoWithAudioEventBankResponse.result.structuredContent.html, /browser-audio-preview-event-scene\.start/);
+    assert.doesNotMatch(renderBrowserDemoWithAudioEventBankResponse.result.structuredContent.html, /"audioLite":/);
+    assert.doesNotMatch(renderBrowserDemoWithAudioEventBankResponse.result.structuredContent.html, /"movementBlocking":/);
+
     const renderBrowserDemoWithSpriteAnimationResponse = await client.request('tools/call', {
       name: 'render_browser_demo',
       arguments: {
@@ -1330,6 +1352,35 @@ test('mcp server lists tools, validates scenes, emits snapshots and runs determi
     assert.match(
       renderBrowserDemoInvalidAudioLiteResponse.result.content[0].text,
       /render_browser_demo: `audioLite` must be a boolean when provided\./
+    );
+
+    const renderBrowserDemoInvalidAudioEventBankPathResponse = await client.request('tools/call', {
+      name: 'render_browser_demo',
+      arguments: {
+        path: './scenes/audio-game-feedback.scene.json',
+        audioEventBankPath: true
+      }
+    });
+
+    assert.equal(renderBrowserDemoInvalidAudioEventBankPathResponse.result.isError, true);
+    assert.match(
+      renderBrowserDemoInvalidAudioEventBankPathResponse.result.content[0].text,
+      /render_browser_demo: `audioEventBankPath` must be a non-empty string when provided\./
+    );
+
+    const renderBrowserDemoAudioEventBankWithAudioLiteResponse = await client.request('tools/call', {
+      name: 'render_browser_demo',
+      arguments: {
+        path: './scenes/audio-game-feedback.scene.json',
+        audioEventBankPath: './scenes/audio-game-feedback.audio-event-bank.json',
+        audioLite: true
+      }
+    });
+
+    assert.equal(renderBrowserDemoAudioEventBankWithAudioLiteResponse.result.isError, true);
+    assert.match(
+      renderBrowserDemoAudioEventBankWithAudioLiteResponse.result.content[0].text,
+      /render_browser_demo: `audioLite` cannot be combined with `audioEventBankPath` in Audio Browser Preview v1\./
     );
 
     const renderBrowserDemoInvalidSpriteAnimationResponse = await client.request('tools/call', {

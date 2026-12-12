@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "metadata": { "name": "invalid-missing-entities" },
+  "systems": ["core.loop"]
+}

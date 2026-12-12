@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import {
   validateLoopScene,
   formatSceneValidationReportV1,
+  buildSceneStrictValidationReportV1,
+  formatSceneStrictValidationReportV1,
   buildAssetManifestValidationReportV1,
   buildAtlasMaterialManifestReportV1,
   validateInputIntentV1,
@@ -42,6 +44,8 @@ import {
   resolveAtlasMaterialRenderInputsV1,
   exportHtmlGameV1,
   exportPortableHtmlGameV2,
+  runV2GameFlowV1,
+  exportPortableV2GameV1,
   runDeterministicReplay,
   buildReplayArtifact,
   snapshotStateV1,
@@ -54,6 +58,7 @@ import {
   buildPathfindingGridReportV1,
   buildAudioLiteReportV1,
   buildAudioEventBankReportV1,
+  buildAudioBrowserPreviewMetadataV1,
   buildUiSystemReportV1,
   buildUiNavigationFocusReportV1,
   buildUiActionSemanticsReportV1,
@@ -65,10 +70,23 @@ import {
   buildPrefabUsageReportV2
 } from '../../../engine/runtime/src/index.mjs';
 import { toolCatalog } from './tool-catalog.mjs';
+import { validateToolArguments } from './validate-tool-arguments.mjs';
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(serverDir, '../../..');
 const supportedProtocolVersions = ['2025-06-18', '2025-03-26'];
+const renderBrowserDemoToolDefinition = toolCatalog.find((tool) => tool.name === 'render_browser_demo');
+
+if (
+  renderBrowserDemoToolDefinition?.inputSchema?.properties &&
+  !Object.prototype.hasOwnProperty.call(renderBrowserDemoToolDefinition.inputSchema.properties, 'audioEventBankPath')
+) {
+  renderBrowserDemoToolDefinition.inputSchema.properties.audioEventBankPath = {
+    type: 'string',
+    description:
+      'Optional repository-relative or absolute path to an Audio Event Bank Manifest v1 JSON file for Browser Demo audio preview metadata.'
+  };
+}
 
 let initialized = false;
 
@@ -134,55 +152,20 @@ async function handleToolCall(params) {
     };
   }
 
-  if (
-    params.name !== 'validate_scene' &&
-    params.name !== 'validate_asset_manifest' &&
-    params.name !== 'inspect_atlas_material_manifest' &&
-    params.name !== 'validate_input_intent' &&
-    params.name !== 'validate_ui_explicit_input' &&
-    params.name !== 'validate_prefab' &&
-    params.name !== 'keyboard_to_input_intent' &&
-    params.name !== 'keyboard_to_ui_explicit_input' &&
-    params.name !== 'validate_save' &&
-    params.name !== 'save_state_snapshot' &&
-    params.name !== 'load_save' &&
-    params.name !== 'emit_world_snapshot' &&
-    params.name !== 'inspect_scene_transition' &&
-    params.name !== 'inspect_scene_composition' &&
-    params.name !== 'render_snapshot' &&
-    params.name !== 'render_svg' &&
-    params.name !== 'inspect_visual_regression_baseline' &&
-    params.name !== 'render_canvas_demo' &&
-    params.name !== 'render_browser_demo' &&
-    params.name !== 'export_html_game' &&
-    params.name !== 'export_portable_html_game' &&
-    params.name !== 'plan_loop' &&
-    params.name !== 'run_loop' &&
-    params.name !== 'run_replay' &&
-    params.name !== 'run_replay_artifact' &&
-    params.name !== 'inspect_state' &&
-    params.name !== 'inspect_collision_bounds' &&
-    params.name !== 'inspect_collision_overlaps' &&
-    params.name !== 'inspect_tile_collision' &&
-    params.name !== 'inspect_pathfinding_grid' &&
-    params.name !== 'inspect_audio_lite' &&
-    params.name !== 'inspect_audio_event_bank' &&
-    params.name !== 'inspect_ui_system' &&
-    params.name !== 'inspect_ui_navigation_focus' &&
-    params.name !== 'inspect_ui_action_semantics' &&
-    params.name !== 'inspect_ui_local_screen_state' &&
-    params.name !== 'inspect_ui_input_step' &&
-    params.name !== 'inspect_ui_explicit_input_step' &&
-    params.name !== 'inspect_sprite_animation' &&
-    params.name !== 'inspect_prefab_usage' &&
-    params.name !== 'inspect_prefab_usage_v2' &&
-    params.name !== 'inspect_movement_blocking' &&
-    params.name !== 'simulate_state'
-  ) {
+  const tool = toolCatalog.find((entry) => entry.name === params.name);
+  if (!tool) {
     throw Object.assign(new Error(`Unknown tool: ${params.name}`), { code: -32602 });
   }
 
-  const args = params.arguments ?? {};
+  const args = Object.hasOwn(params, 'arguments') ? params.arguments : {};
+  const inputError = validateToolArguments(tool, args);
+  if (inputError) {
+    return {
+      content: toTextContent(inputError.errorMessage),
+      structuredContent: inputError,
+      isError: true
+    };
+  }
   if (
     params.name !== 'keyboard_to_input_intent' &&
     params.name !== 'keyboard_to_ui_explicit_input' &&
@@ -198,6 +181,26 @@ async function handleToolCall(params) {
   }
 
   try {
+    if (params.name === 'run_v2_game') {
+      const report = await runV2GameFlowV1(resolveRepoPath(args.path), args.actions, {
+        saveOutDir: args.saveOutDir === undefined ? undefined : resolveRepoPath(args.saveOutDir)
+      });
+      return {
+        content: toTextContent(`V2 game ${report.gameId} reached ${report.states.at(-1).phase}.`),
+        structuredContent: report,
+        isError: false
+      };
+    }
+
+    if (params.name === 'export_v2_game') {
+      const report = await exportPortableV2GameV1(resolveRepoPath(args.path), resolveRepoPath(args.outputPath));
+      return {
+        content: toTextContent(`V2 game exported to ${report.outputPath}.`),
+        structuredContent: report,
+        isError: false
+      };
+    }
+
     if (params.name === 'keyboard_to_input_intent') {
       if (!Number.isInteger(args.tick) || args.tick < 1) {
         return {
@@ -1413,6 +1416,7 @@ async function handleToolCall(params) {
           'movementBlocking',
           'gameplayHud',
           'playableSaveLoad',
+          'audioEventBankPath',
           'audioLite',
           'spriteAnimation',
           'uiSystem',
@@ -1480,9 +1484,30 @@ async function handleToolCall(params) {
         };
       }
 
+      if (
+        args.audioEventBankPath !== undefined &&
+        (typeof args.audioEventBankPath !== 'string' || args.audioEventBankPath.trim().length === 0)
+      ) {
+        return {
+          content: toTextContent(
+            'render_browser_demo: `audioEventBankPath` must be a non-empty string when provided.'
+          ),
+          isError: true
+        };
+      }
+
       if (args.audioLite !== undefined && typeof args.audioLite !== 'boolean') {
         return {
           content: toTextContent('render_browser_demo: `audioLite` must be a boolean when provided.'),
+          isError: true
+        };
+      }
+
+      if (args.audioLite === true && args.audioEventBankPath !== undefined) {
+        return {
+          content: toTextContent(
+            'render_browser_demo: `audioLite` cannot be combined with `audioEventBankPath` in Audio Browser Preview v1.'
+          ),
           isError: true
         };
       }
@@ -1552,6 +1577,9 @@ async function handleToolCall(params) {
       const resolvedAtlasMaterialManifestPath = args.atlasMaterialManifestPath === undefined
         ? undefined
         : resolveRepoPath(args.atlasMaterialManifestPath);
+      const resolvedAudioEventBankPath = args.audioEventBankPath === undefined
+        ? undefined
+        : resolveRepoPath(args.audioEventBankPath);
       const atlasInputs = await resolveAtlasMaterialRenderInputsV1(scene, {
         assetManifestPath: resolvedAssetManifestPath,
         atlasMaterialManifestPath: resolvedAtlasMaterialManifestPath
@@ -1563,12 +1591,18 @@ async function handleToolCall(params) {
         assetManifestPath: atlasInputs.assetManifestPath
       });
       const snapshot = materializeBrowserDemoAssetSrcV1(rawSnapshot, atlasInputs.assetManifestPath);
+      const audioBrowserPreview = resolvedAudioEventBankPath === undefined
+        ? undefined
+        : await buildAudioBrowserPreviewMetadataV1(resolvedAudioEventBankPath, {
+            sceneAbsolutePath: targetPath
+          });
       const title = `${snapshot.scene} Browser Playable Demo`;
       const metadata = createBrowserPlayableDemoMetadataV1(atlasInputs.scene, snapshot, {
         movementBlocking: args.movementBlocking === true,
         gameplayHud: args.gameplayHud === true,
         playableSaveLoad: args.playableSaveLoad === true,
         audioLite: args.audioLite === true,
+        ...(audioBrowserPreview ? { audioBrowserPreview } : {}),
         spriteAnimation: args.spriteAnimation === true,
         atlasMaterial: atlasInputs.atlasMaterial,
         uiSystem: args.uiSystem === true,
@@ -1639,6 +1673,15 @@ async function handleToolCall(params) {
       };
     }
 
+    if (params.name === 'validate_scene_strict') {
+      const report = await buildSceneStrictValidationReportV1(targetPath);
+      return {
+        content: toTextContent(formatSceneStrictValidationReportV1(report)),
+        structuredContent: report,
+        isError: !report.valid
+      };
+    }
+
     const report = await validateLoopScene(targetPath);
     return {
       content: toTextContent(formatSceneValidationReportV1(report)),
@@ -1681,8 +1724,7 @@ async function handleRequest(message) {
         name: 'ai-engine-tools',
         version: '0.2.0'
       },
-      instructions:
-        'Use validate_scene, validate_asset_manifest, inspect_atlas_material_manifest, validate_input_intent, validate_ui_explicit_input, validate_prefab, keyboard_to_input_intent, keyboard_to_ui_explicit_input, validate_save, save_state_snapshot, load_save, emit_world_snapshot, inspect_scene_transition, inspect_scene_composition, inspect_audio_event_bank, render_snapshot, render_svg, inspect_visual_regression_baseline, render_canvas_demo, render_browser_demo, export_html_game, export_portable_html_game, inspect_collision_bounds, inspect_collision_overlaps, inspect_tile_collision, inspect_pathfinding_grid, inspect_prefab_usage, inspect_prefab_usage_v2, inspect_audio_lite, inspect_ui_system, inspect_ui_navigation_focus, inspect_ui_action_semantics, inspect_ui_local_screen_state, inspect_ui_input_step, inspect_ui_explicit_input_step, inspect_sprite_animation, inspect_movement_blocking, run_loop, run_replay and run_replay_artifact for deterministic validation workflows.'
+      instructions: `Available engine tools include ${toolCatalog.map(({ name }) => name).join(', ')}.`
     });
     return;
   }

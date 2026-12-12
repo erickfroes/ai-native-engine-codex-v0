@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "metadata": {
+    "name": "farol-recife",
+    "tags": [
+      "v2",
+      "farol"
+    ]
+  },
+  "systems": [
+    "core.loop",
+    "input.keyboard"
+  ],
+  "entities": [
+    {
+      "id": "camera.main",
+      "name": "Câmera",
+      "components": [
+        {
+          "kind": "camera.viewport",
+          "version": 1,
+          "replicated": false,
+          "fields": {
+            "x": 0,
+            "y": 0,
+            "width": 288,
+            "height": 192
+          }
+        }
+      ]
+    },
+    {
+      "id": "mar",
+      "name": "Mar",
+      "components": [
+        {
+          "kind": "transform",
+          "version": 1,
+          "replicated": false,
+          "fields": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        {
+          "kind": "visual.sprite",
+          "version": 1,
+          "replicated": false,
+          "fields": {
+            "assetId": "mar",
+            "width": 288,
+            "height": 192,
+            "layer": -10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gate.abismo",
+      "name": "Farol",
+      "components": [
+        {
+          "kind": "transform",
+          "version": 1,
+          "replicated": false,
+          "fields": {
+            "x": 256,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "player.hero",
+      "name": "Nina",
+      "components": [
+        {
+          "kind": "transform",
+          "version": 1,
+          "replicated": false,
+          "fields": {
+            "x": 0,
+            "y": 96
+          }
+        },
+        {
+          "kind": "visual.sprite",
+          "version": 1,
+          "replicated": false,
+          "fields": {
+            "assetId": "nina",
+            "width": 32,
+            "height": 22,
+            "layer": 10
+          }
+        }
+      ]
+    }
+  ],
+  "assetRefs": []
+}

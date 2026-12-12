@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fechamento de slice"
+  short_description: "Valide gates e alinhe roadmap e handoff"
+  default_prompt: "Use $close-engine-slice para validar o recorte, atualizar o handoff e entregar Resumo, Checklist e chamada para $continue-engine-slice."

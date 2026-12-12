@@ -4,12 +4,15 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { extractInlineJson } from './helpers/extractInlineJson.mjs';
 
 import {
   renderBrowserPlayableDemoHtmlV1,
   createBrowserPlayableDemoMetadataV1,
   loadSceneFile,
   buildRenderSnapshotV1,
+  buildAudioBrowserPreviewMetadataV1,
+  createAudioBrowserPreviewMetadataV1FromReport,
   materializeBrowserDemoAssetSrcV1,
   BROWSER_PLAYABLE_DEMO_VERSION,
   DEFAULT_BROWSER_PLAYABLE_STEP_PX
@@ -18,6 +21,8 @@ import {
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testDir, '../../..');
 const v1Small2dScenePath = path.join(repoRoot, 'scenes', 'v1-small-2d.scene.json');
+const audioGameFeedbackScenePath = path.join(repoRoot, 'scenes', 'audio-game-feedback.scene.json');
+const audioGameFeedbackEventBankPath = path.join(repoRoot, 'scenes', 'audio-game-feedback.audio-event-bank.json');
 const uiActionSemanticsScenePath = path.join(repoRoot, 'scenes', 'ui-action-semantics.scene.json');
 const uiProductionScenePath = path.join(repoRoot, 'scenes', 'ui-production-screens.scene.json');
 const prefabOnlyScenePath = path.join(
@@ -35,12 +40,6 @@ const playableLocalStateFixturePath = path.join(
   'browser-demo',
   'playable-local-state-hud-blocking.v1.json'
 );
-
-function extractInlineJson(html) {
-  const match = html.match(/<script id="browser-playable-demo-data" type="application\/json">([\s\S]*?)<\/script>/);
-  assert.ok(match, 'expected inline json block');
-  return match[1];
-}
 
 function extractInlineScript(html) {
   const match = html.match(/<script>\n([\s\S]*?)\n  <\/script>\n<\/body>/);
@@ -70,9 +69,10 @@ function getTextElementWriteCounts(elements) {
   return Object.fromEntries(Object.entries(elements).map(([key, element]) => [key, element.writeCount]));
 }
 
-function createCanvasHarness(html) {
+function createCanvasHarness(html, { audioContextUnavailable = false } = {}) {
   const script = extractInlineScript(html);
   const operations = [];
+  const audioOperations = [];
   const imageInstances = [];
   const canvasListeners = new Map();
   const pauseButtonListeners = new Map();
@@ -112,6 +112,7 @@ function createCanvasHarness(html) {
   }
   function createGenericElement(id) {
     const attributes = new Map();
+    const listeners = new Map();
     const openingTag = readElementOpeningTag(id);
     for (const match of openingTag.matchAll(/\s([a-zA-Z0-9:-]+)(?:="([^"]*)")?/g)) {
       if (match[1] !== 'id') {
@@ -131,6 +132,15 @@ function createCanvasHarness(html) {
       },
       hasAttribute(name) {
         return attributes.has(name);
+      },
+      addEventListener(eventName, handler) {
+        listeners.set(eventName, handler);
+      },
+      click() {
+        const handler = listeners.get('click');
+        if (handler) {
+          handler({ preventDefault() {} });
+        }
       }
     };
   }
@@ -283,6 +293,31 @@ function createCanvasHarness(html) {
 
   vm.runInNewContext(script, {
     JSON,
+    AudioContext: audioContextUnavailable ? undefined : class {
+      constructor() {
+        audioOperations.push('construct');
+        this.state = 'suspended';
+        this.currentTime = 0;
+        this.destination = {};
+      }
+      resume() {
+        audioOperations.push('resume');
+        this.state = 'running';
+        return Promise.resolve();
+      }
+      createOscillator() {
+        audioOperations.push('oscillator');
+        return {
+          frequency: {},
+          connect() {},
+          start() { audioOperations.push('start'); },
+          stop() { audioOperations.push('stop'); }
+        };
+      }
+      createGain() {
+        return { gain: {}, connect() {} };
+      }
+    },
     requestAnimationFrame(callback) {
       const handle = nextAnimationFrameHandle;
       nextAnimationFrameHandle += 1;
@@ -368,6 +403,9 @@ function createCanvasHarness(html) {
         if (id === 'browser-audio-lite-event-count') {
           return audioLiteEventCountElement;
         }
+        if (id.startsWith('browser-audio-preview-')) {
+          return getGenericElementById(id);
+        }
         if (id === 'browser-ui-input-preview-status' || id.startsWith('browser-ui-widget-')) {
           return getGenericElementById(id);
         }
@@ -377,6 +415,7 @@ function createCanvasHarness(html) {
   });
 
   return {
+    audioOperations,
     animationFrames,
     canvas,
     canvasListeners,
@@ -1354,11 +1393,25 @@ test('renderBrowserPlayableDemoHtmlV1 consumes Sprite Animation v1 as an opt-in 
   assert.deepEqual(initialDrawImageCalls[0].args, [harness.imageInstances[0].image, 0, 0, 16, 16, 0, 0, 16, 16]);
 
   harness.operations.length = 0;
-  harness.flushAnimationFrames(1, { startTimeMs: 125 });
+  harness.flushAnimationFrames(2, { startTimeMs: 10_000, stepTimeMs: 125 });
 
   const animatedDrawImageCalls = harness.operations.filter((entry) => entry.method === 'drawImage');
   assert.ok(animatedDrawImageCalls.length >= 1);
-  assert.deepEqual(animatedDrawImageCalls[0].args, [harness.imageInstances[0].image, 16, 0, 16, 16, 0, 0, 16, 16]);
+  assert.deepEqual(animatedDrawImageCalls[0].args, [harness.imageInstances[0].image, 0, 0, 16, 16, 0, 0, 16, 16]);
+  assert.deepEqual(animatedDrawImageCalls[1].args, [harness.imageInstances[0].image, 16, 0, 16, 16, 0, 0, 16, 16]);
+
+  harness.operations.length = 0;
+  harness.resetButton.click();
+  harness.flushAnimationFrames(2, { startTimeMs: 20_000, stepTimeMs: 125 });
+  const resetDrawImageCalls = harness.operations.filter((entry) => entry.method === 'drawImage');
+  assert.deepEqual(resetDrawImageCalls.slice(0, 3).map((entry) => entry.args[1]), [0, 0, 16]);
+
+  harness.pauseButton.click();
+  harness.operations.length = 0;
+  harness.pauseButton.click();
+  harness.flushAnimationFrames(2, { startTimeMs: 30_000, stepTimeMs: 125 });
+  const resumedDrawImageCalls = harness.operations.filter((entry) => entry.method === 'drawImage');
+  assert.deepEqual(resumedDrawImageCalls.slice(0, 3).map((entry) => entry.args[1]), [16, 16, 0]);
 });
 
 test('renderBrowserPlayableDemoHtmlV1 falls back visually when sprite image fails to load', () => {
@@ -2195,6 +2248,183 @@ test('renderBrowserPlayableDemoHtmlV1 records Audio Lite diagnostic cues for man
   assert.equal(harness.positionElement.textContent, 'Position: x 0, y 4');
   assert.equal(harness.audioLiteEventCountElement.textContent, 'Audio events: 4');
   assert.match(harness.audioLiteStatusElement.textContent, /onMove/);
+});
+
+test('renderBrowserPlayableDemoHtmlV1 embeds Audio Browser Preview v1 only when audioBrowserPreview metadata is enabled', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const defaultHtml = renderBrowserPlayableDemoHtmlV1({
+    title: 'audio-game-feedback Browser Playable Demo',
+    renderSnapshot: snapshot,
+    metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot)
+  });
+  const previewHtml = renderBrowserPlayableDemoHtmlV1({
+    title: 'audio-game-feedback Browser Playable Demo',
+    renderSnapshot: snapshot,
+    metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot, {
+      audioBrowserPreview: await buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+        sceneAbsolutePath: audioGameFeedbackScenePath
+      })
+    })
+  });
+
+  assertNoForbiddenBrowserDemoHtmlSurface(defaultHtml);
+  assert.doesNotMatch(defaultHtml, /"audioBrowserPreview":/);
+  assert.doesNotMatch(defaultHtml, /browser-audio-preview/);
+
+  assertNoForbiddenBrowserDemoHtmlSurface(previewHtml);
+  assert.match(previewHtml, /id="browser-audio-preview"/);
+  assert.match(previewHtml, /browser-audio-preview-event-scene\.start/);
+  assert.match(previewHtml, /browser-audio-preview-event-ui\.navigate/);
+  assert.match(previewHtml, /browser-audio-preview-event-ui\.activate/);
+  assert.match(previewHtml, /browser-audio-preview-event-player\.move/);
+  assert.match(previewHtml, /browser-audio-preview-event-player\.blocked/);
+  assert.match(previewHtml, /browser-audio-preview-event-manual\.preview/);
+  assert.equal(Buffer.byteLength(previewHtml, 'utf8') - Buffer.byteLength(defaultHtml, 'utf8') <= 3 * 1024, true);
+});
+
+test('renderBrowserPlayableDemoHtmlV1 records Audio Browser Preview v1 cues for manual and ui events', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const html = renderBrowserPlayableDemoHtmlV1({
+    title: 'audio-game-feedback Browser Playable Demo',
+    renderSnapshot: snapshot,
+    metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot, {
+      uiSystem: true,
+      browserUiInputPreview: true,
+      audioBrowserPreview: await buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+        sceneAbsolutePath: audioGameFeedbackScenePath
+      })
+    })
+  });
+  const harness = createCanvasHarness(html);
+  const keydown = harness.canvasListeners.get('keydown');
+  const previewStatusElement = harness.getGenericElementById('browser-audio-preview-status');
+
+  assert.equal(previewStatusElement.textContent, 'Preview waits for input.');
+  assert.deepEqual(harness.audioOperations, []);
+
+  harness.getGenericElementById('browser-audio-preview-event-scene.start').click();
+  assert.equal(previewStatusElement.textContent, 'Preview: scene.start (1).');
+  assert.deepEqual(harness.audioOperations, ['construct', 'resume', 'oscillator', 'start', 'stop']);
+
+  keydown({
+    code: 'ArrowDown',
+    preventDefault() {}
+  });
+  assert.equal(previewStatusElement.textContent, 'Preview: ui.navigate (2).');
+
+  keydown({
+    code: 'Enter',
+    preventDefault() {}
+  });
+  assert.equal(previewStatusElement.textContent, 'Preview: ui.activate (3).');
+
+  harness.getGenericElementById('browser-audio-preview-event-manual.preview').click();
+  assert.equal(previewStatusElement.textContent, 'Preview: manual.preview (4).');
+});
+
+test('renderBrowserPlayableDemoHtmlV1 reports silent fallback when AudioContext is unavailable', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const html = renderBrowserPlayableDemoHtmlV1({
+    title: 'audio-game-feedback Browser Playable Demo',
+    renderSnapshot: snapshot,
+    metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot, {
+      audioBrowserPreview: await buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+        sceneAbsolutePath: audioGameFeedbackScenePath
+      })
+    })
+  });
+  const harness = createCanvasHarness(html, { audioContextUnavailable: true });
+  harness.getGenericElementById('browser-audio-preview-event-manual.preview').click();
+  assert.equal(harness.getGenericElementById('browser-audio-preview-status').textContent, 'Audio unavailable: manual.preview (1).');
+  assert.deepEqual(harness.audioOperations, []);
+});
+
+test('renderBrowserPlayableDemoHtmlV1 records Audio Browser Preview v1 cues for movement events', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const html = renderBrowserPlayableDemoHtmlV1({
+    title: 'audio-game-feedback Browser Playable Demo',
+    renderSnapshot: snapshot,
+    metadata: createBrowserPlayableDemoMetadataV1(scene, snapshot, {
+      movementBlocking: true,
+      audioBrowserPreview: await buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+        sceneAbsolutePath: audioGameFeedbackScenePath
+      })
+    })
+  });
+  const harness = createCanvasHarness(html);
+  const keydown = harness.canvasListeners.get('keydown');
+  const previewStatusElement = harness.getGenericElementById('browser-audio-preview-status');
+
+  keydown({
+    code: 'ArrowRight',
+    preventDefault() {}
+  });
+  assert.equal(previewStatusElement.textContent, 'Preview: player.blocked (1).');
+
+  keydown({
+    code: 'ArrowDown',
+    preventDefault() {}
+  });
+  assert.equal(previewStatusElement.textContent, 'Preview: player.move (2).');
+});
+
+test('createBrowserPlayableDemoMetadataV1 rejects Audio Browser Preview v1 together with Audio Lite', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const audioBrowserPreview = await buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+    sceneAbsolutePath: audioGameFeedbackScenePath
+  });
+
+  assert.throws(
+    () => createBrowserPlayableDemoMetadataV1(scene, snapshot, {
+      audioLite: true,
+      audioBrowserPreview
+    }),
+    /metadata\.audioLite.*metadata\.audioBrowserPreview/
+  );
+});
+
+test('Audio Browser Preview v1 rejects mismatched scenes, duplicate and unsupported events', async () => {
+  await assert.rejects(
+    buildAudioBrowserPreviewMetadataV1(audioGameFeedbackEventBankPath, {
+      sceneAbsolutePath: v1Small2dScenePath
+    }),
+    /audio event bank scene mismatch/
+  );
+
+  const baseReport = {
+    ok: true,
+    scene: 'audio-game-feedback',
+    sceneAbsolutePath: audioGameFeedbackScenePath,
+    banks: [
+      { events: [{ eventId: 'scene.start' }] },
+      { events: [{ eventId: 'scene.start' }] }
+    ]
+  };
+  assert.throws(() => createAudioBrowserPreviewMetadataV1FromReport(baseReport), /duplicate audio browser preview eventId/);
+  assert.throws(
+    () => createAudioBrowserPreviewMetadataV1FromReport({
+      ...baseReport,
+      banks: [{ events: [{ eventId: 'unsupported.event' }] }]
+    }),
+    /unsupported audio browser preview eventId/
+  );
+});
+
+test('renderBrowserPlayableDemoHtmlV1 rejects invalid Audio Browser Preview metadata', async () => {
+  const scene = await loadSceneFile(audioGameFeedbackScenePath);
+  const snapshot = await buildRenderSnapshotV1(scene);
+  const render = (audioBrowserPreview) => renderBrowserPlayableDemoHtmlV1({
+    title: 'audio-game-feedback Browser Playable Demo',
+    renderSnapshot: snapshot,
+    metadata: { audioBrowserPreview }
+  });
+  assert.throws(() => render({ enabled: true, audioBrowserPreviewVersion: 2, events: [] }), /audioBrowserPreviewVersion/);
+  assert.throws(() => render({ enabled: true, audioBrowserPreviewVersion: 1, events: ['scene.start', 'scene.start'] }), /must be unique/);
 });
 
 test('renderBrowserPlayableDemoHtmlV1 preserves all canonical V1 small 2D browser modes', async () => {

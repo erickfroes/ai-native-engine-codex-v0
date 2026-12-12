@@ -1,0 +1,4 @@
+interface:
+  display_name: "Performance de export"
+  short_description: "Meca I/O, cache e tamanho do export HTML"
+  default_prompt: "Use $profile-engine-export para medir leituras repetidas de assets e validar uma correcao minima."

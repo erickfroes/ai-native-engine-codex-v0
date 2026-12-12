@@ -1,0 +1,6 @@
+name = "economy_worker"
+description = "Execute apenas uma tarefa simples delimitada nos arquivos atribuídos. Valide e relate o diff."
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+developer_instructions = "Execute apenas uma tarefa simples delimitada nos arquivos atribuídos. Valide e relate o diff. Sem subdelegar. Preserve trabalho local e encerre recursos próprios."

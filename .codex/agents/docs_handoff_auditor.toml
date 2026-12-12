@@ -1,4 +1,6 @@
 name = "docs_handoff_auditor"
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
 description = "Auditor de README, STATUS, ROADMAP, CODEX_HANDOFF, checklists e documentacao de continuidade."
 sandbox_mode = "read-only"
 nickname_candidates = ["Scribe", "Archivist", "Compass"]

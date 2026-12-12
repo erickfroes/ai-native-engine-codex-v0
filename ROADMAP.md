@@ -14,6 +14,8 @@ Detalhamento de versoes: `docs/ENGINE_VERSION_ROADMAP.md`.
 Estrategia Codex/subagentes: `docs/CODEX_SUBAGENT_STRATEGY.md`.
 Handoff operacional: `docs/CODEX_HANDOFF.md`.
 
+O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) detalha os projetos de referência, limites de arquitetura, testes negativos, exemplo de orçamento e homologação. O [guia de integração com Codex](docs/CODEX_ENGINE_INTEGRATION.md) acompanha a evolução das skills e do MCP do projeto até a distribuição.
+
 ## Como ler este checklist
 
 - `[x]` Meta ou subdivisao concluida. Quando uma subdivisao grande esta concluida, ela fica compacta para nao duplicar docs historicos.
@@ -31,7 +33,28 @@ Handoff operacional: `docs/CODEX_HANDOFF.md`.
 - [ ] Meta 6 / V4 runtime/editor AA ainda nao iniciada.
 - [ ] Meta 7 / V5-V6 AAA aspiracional ainda nao iniciada.
 
-Proximo pacote recomendado: **Audio Browser Preview v1**.
+A [prova de autoria repetível](docs/V2_REPEATABLE_AUTHORING_PROOF.md) fechou o critério de autoria declarativa. O jogo integrado de produção e a matriz ampla seguem abertos. Veja a prioridade no [handoff](docs/CODEX_HANDOFF.md).
+
+## Prioridade de qualidade antes de novas features
+
+A auditoria encontrou defeitos de integridade e validacao mesmo com a suite verde. O plano rastreavel, evidencias, skills e gates estao em [docs/ENGINE_HARDENING_PLAN.md](docs/ENGINE_HARDENING_PLAN.md). H01-H06, H08 e H09 foram implementados e validados localmente; H07 tem workflow configurado e gates locais validados, com primeira execucao hospedada pendente.
+
+- [x] Em 2026-12-08, catálogo com 19 skills locais, duas de plugin, revisão de etapa e verificação do servidor com 46 ferramentas. A prova de descoberta do cliente usa transporte explícito. Consulte a [avaliação](docs/ENGINE_SKILLS_EVALUATION.md).
+- [x] Pacote original de seis skills e alinhamento documental validados em 2026-09-27; resultados historicos em [docs/ENGINE_SKILLS_EVALUATION.md](docs/ENGINE_SKILLS_EVALUATION.md).
+- [x] Ampliacao operacional de 2026-10-13: 16 skills locais + bootstrap separado, estrutura/quick validator aprovados, selecao cega 24/24, tooling 68/68, dois cenarios somente leitura, suite/smoke 1032/1032 e cenas 13/13. Gate estrutural integrado ao CI, sem reivindicar execucao hospedada. Nao fecha um criterio de produto V2; evidencias/limites em [docs/ENGINE_SKILLS_EVALUATION.md](docs/ENGINE_SKILLS_EVALUATION.md).
+
+- [x] H01: State Integrity Hardening v1 validado para chaves JSON proprias em estado, snapshots e checksum; 10 regressoes novas, suite de 901 testes, cenas 8/8 e smoke passaram.
+- [x] H03: aplicar os recursos usados pelos 44 schemas publicados, rejeitar keywords desconhecidas e provar rejeicao por 9 novas regressoes; suite 910/910, cenas 8/8 e smoke passaram.
+- [x] H02: nomes herdados rejeitados no registro e nas fases de systems; os tres systems registrados e suas fases preservados. Tres novas regressoes cobrem registry, preview e runtime/CLI/MCP; suite 913/913, cenas 8/8 e smoke passaram.
+- [x] H04A: validacao estrita opt-in com report/schema versionados e erros estruturados equivalentes em runtime/CLI/MCP; preflight V1 preservado.
+- [x] H04B: argumentos das 44 tools MCP validados contra `inputSchema` antes do despacho; extras, obrigatorios ausentes e tipos errados cobertos; suite 922/922, cenas 8/8 e smoke passaram.
+- [x] H05: preview on/off e entradas invalidas cobertos; contexto de audio, input, imagem, fallback e reset+frames verificados no Chrome real; clock local documentado. Suite 926/926, cenas 8/8 e smoke passaram.
+- [x] H06: Promise de leitura compartilhada por asset e por materializacao no export portatil; 100 sprites/um asset passaram de 100 para 1 leitura, dois assets de 100 para 2, HTML/hash preservados; suite 929/929, cenas 8/8 e smoke passaram.
+- [x] H07: workflow GitHub Actions com Node 24, `npm test` e `npm run validate:scenes` em passos sequenciais; YAML e gates locais verificados. A primeira execucao hospedada continua pendente de push/PR. Lint/typecheck e extracoes ficam para slices com valor demonstrado.
+- [x] H08: falha entre payload/envelope reproduzida e corrigida por payload associado ao checksum + publicacao atomica do envelope; loader v1 legado preservado. Replay com IDs Unicode agora usa ordem ordinal estavel entre collators. Suite 935/935, cenas 8/8 e smoke passaram.
+- [x] H09: Lantern Trail integra duas cenas, transicao, HUD/menu, save/load e HTML portatil; CLI/MCP, 943 testes, 10/10 cenas, smoke e Chrome real passaram.
+
+`Audio Browser Preview v1` e seu hardening H05 estao entregues. Novas capacidades devem responder ao jogo exemplo, sem antecipar editor-lite, particles, pathfinding completo ou 3D.
 
 ---
 
@@ -65,7 +88,7 @@ Status: release-checkpointed.
 Pendencias nesta meta:
 
 - [ ] Nenhuma feature grande nova. Manter apenas bugfix, hardening e compatibilidade.
-- [ ] Se for necessario endurecer validacao de cena, criar `validate-scene-strict` / `validate_scene_strict` como superficie opt-in, sem mutar `SceneValidationReport v1`.
+- [x] H04A: criar `validate-scene-strict` / `validate_scene_strict` como superficie opt-in, sem mutar `SceneValidationReport v1`.
 
 ---
 
@@ -124,7 +147,8 @@ Objetivo: sair de demo e chegar a uma base de producao pequena para jogos 2D/2.5
 ### Audio de jogo
 
 - [x] Audio Event Bank Manifest v1 report-only acima de `Audio Lite v1`, com `scenes/audio-game-feedback.scene.json`, manifesto publico e runtime/CLI/MCP alinhados.
-- [ ] Consumir `AudioEventBankReport v1` na Browser Demo com preview local e paridade de report.
+- [x] Consumir `AudioEventBankReport v1` na Browser Demo com preview local pequeno, paridade runtime/CLI/MCP e budget de HTML guardado.
+- [x] Fechar `Audio Browser Preview Hardening Matrix v1` para drift, budget e passividade antes de tocar exports.
 - [ ] Cobrir menus, feedback de movimento e eventos de gameplay sem introduzir asset playback real ou mixer.
 - [ ] Garantir budget/paridade de Browser Demo antes de expandir exports.
 - [ ] Garantir export/browser sem dependencia externa surpresa.
@@ -155,30 +179,38 @@ Objetivo: sair de demo e chegar a uma base de producao pequena para jogos 2D/2.5
 
 - [x] Simple HTML Export v1.
 - [x] Portable HTML Export v2.
-- [ ] Workflow multi-cena com assets, manifestos e checksums.
+- [x] Workflow H09 de duas cenas com Asset Manifest v1, savegame com checksum e HTML portatil com hash; pipeline multi-target permanece aberto.
 - [ ] Envelope de build/export versionado se o shape publico crescer.
-- [ ] Artefatos reproduziveis e validacao automatica.
+- [x] Artefato H09 deterministico e validacao automatica runtime/CLI/MCP/browser; generalizacao de build continua aberta.
 
 ### Exemplo de jogo V2
 
-- [ ] Escolher um pacote exemplo: platformer, top-down adventure ou RPG-lite.
-- [ ] Multiplas cenas com manifesto/composicao.
-- [ ] Menus, HUD, audio, save/load e assets reais pequenos.
-- [ ] Pelo menos um fluxo completo de gameplay validado por CLI/MCP.
-- [ ] Guia Codex-first para criar/adaptar esse tipo de jogo.
+- [x] Exemplo top-down pequeno: Lantern Trail.
+- [x] Duas cenas com manifesto externo e transicao operacional.
+- [x] Menu, HUD, cue de audio sintetizado, save/load e sprite PNG real pequeno.
+- [x] H09: fluxo iniciar -> jogar -> trocar cena -> salvar/carregar -> exportar, validado por CLI/MCP e navegador real; ver `docs/V2_INTEGRATED_GAME_H09.md`.
+- [x] Guia Codex-first para adaptar Lantern Trail com copia de pack/cenas/asset, CLI/MCP, save/load e HTML independente; ver `docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md`.
+- [x] Consistencia pack↔marcadores H09 v1: loader rejeita objetivo/saida desalinhados, marcadores invalidos e camera deslocada antes de save/export; regressao runtime/CLI/MCP preserva o jogo original e Long Grove.
+- [x] Prova Codex-first separada: `scenes/codex-authoring-proof/` compoe `entity.prefab` com Movement Blocking v1 existente, validado por MCP/CLI e executado no loop; ver `docs/V2_CODEX_PREFAB_AUTHORING_PROOF.md`.
+- [x] Prova Codex-first repetivel: `scenes/codex-authoring-repeat/` usa prefab de portao em cenas fechada/aberta, override completo de `collision.bounds` e efeito bloqueado/livre medido por MCP/CLI/loop; skill de autoria validada e selecionada em avaliacao independente. Ver `docs/V2_REPEATABLE_AUTHORING_PROOF.md`.
 
 ### Regressao e qualidade
 
-- [ ] Matriz V2 cobrindo gameplay, visual, saves, export e manifests.
-- [ ] Baselines visuais para cena V2 exemplo.
-- [ ] Perf smoke/budget para render/export/particles quando existirem.
+- [x] Matriz V2 pequena do Lantern Trail cobrindo gameplay, visual estrutural, saves, export e manifesto/asset; ver `docs/V2_REGRESSION_MATRIX.md`.
+- [x] Segunda fixture do corredor autorado fixada em baseline independente: visual estrutural, hash canonico do prefab, origem de override e movimento bloqueado/livre, com dois negativos; sem save/export/manifesto nesse cenario.
+- [x] Browser real do corredor: cinco casos CLI/API, blocking on/off, pixels nativos de fallback, input/foco/reset/pausa, sem erros ou requests externos. Gate separado `npm run smoke:authoring:browser`; ver `docs/V2_AUTHORING_BROWSER_VERIFICATION.md`.
+- [x] Baselines visuais estruturais das duas cenas, PNG e HTML exportado; pixel-diff permanece fora deste slice.
+- [x] Custo H09 de redraw por contagem no Chrome e export por amostras locais, sem threshold de tempo em CI.
+- [ ] Budgets gerais de render/export/particles quando houver cenarios de escala comparaveis.
 - [ ] Atualizar `docs/CODEX_HANDOFF.md` a cada slice fechado.
 
 Criterio de saida da Meta 4:
 
-- [ ] Um jogo 2D/2.5D pequeno com multiplas cenas, UI, audio, save/load e assets pode ser produzido sem refatorar a arquitetura.
-- [ ] Codex consegue gerar cenas/prefabs/mecanicas usando skills e MCP.
-- [ ] Regression matrix cobre gameplay, visual, saves, exports e manifests.
+- [ ] Um jogo 2D/2.5D pequeno com múltiplas cenas, UI, áudio, save/load e assets pode ser produzido sem refatorar a arquitetura. Lantern Trail e [Farol Abissal](docs/V2_META4_EXIT_AUDIT.md) demonstram duas produções 2D com o mesmo núcleo. O Farol tem regras e montagem próprias. O alcance geral da V2 permanece em avaliação.
+- [x] Codex consegue gerar cenas/prefabs/mecanicas usando skills e MCP, no escopo declarativo: duas provas independentes autoram cena/prefab por arquivo, uma skill de autoria foi selecionada e usada, MCP valida/inspeciona, e o override do portao muda o blocking observado no loop e no browser real. Isto nao demonstra novo system, writer MCP ou integracao H09; ver `docs/V2_REPEATABLE_AUTHORING_PROOF.md`.
+- [ ] Regression matrix cobre gameplay, visual, saves, exports e manifests em escopo de producao V2. A [matriz](docs/V2_REGRESSION_MATRIX.md) protege Lantern Trail e o corredor com save e export de sprites. O corredor usa cenas avulsas e falta evidência de escala de produção.
+
+Auditoria historica dos tres criterios em `docs/V2_META4_EXIT_AUDIT.md`; apos a prova repetivel, apenas o criterio de autoria foi fechado. A Meta 4 permanece aberta.
 
 ---
 
@@ -307,34 +339,19 @@ Pre-requisitos:
 - [ ] CI/CD, QA automatizado e performance budgets.
 - [ ] Marketplace/plugin system.
 
-Criterio realista:
+### Decisões separadas de saída
 
-- [ ] AAA so e meta valida depois que V1-V4 estiverem demonstradas com jogos reais, editor, pipeline, QA e performance.
+- [ ] **V5, escala** — Após V4, demonstrar travessia de ida e volta em projeto grande, cache frio e quente, estabilidade de memória, custo CPU/GPU por alvo, importação incremental e regressão automatizada.
+- [ ] **V6, produção** — Exigir V1–V5 demonstradas. Homologar um título real por plataforma, com build rastreável, sessão prolongada, migração de saves, patch interrompido, recuperação e aceite humano.
+- [ ] **Distribuição oficial do projeto** — Validar o pacote de autoria e o MCP em instalação limpa, com duas raízes isoladas, versões compatíveis, atualização e reversão. Registrar evidências e autorização antes de publicar.
 
 ---
 
 ## Proximo pacote recomendado
 
-**Audio Browser Preview v1**
+Consulte a [linha vigente](docs/CODEX_HANDOFF.md) e `npm run codex:progress`. Preserve os baselines H09 e do corredor. A [publicação de saves H08](docs/STATE_SNAPSHOT_V1.md) serializa renames para o mesmo destino dentro do módulo.
 
-Checklist minimo do pacote:
-
-- [ ] Ler `README.md`, `docs/CODEX_HANDOFF.md`, `SPEC.md`, `docs/module-contracts.md`, `schemas/`, `ROADMAP.md` e `docs/AUDIO_LITE_V1.md`.
-- [ ] Ler tambem `docs/AUDIO_EVENT_BANK_MANIFEST_V1.md`.
-- [ ] Preservar `Browser UI Input Preview Hardening Matrix v1`, exports HTML passivos para UI input e os guardrails atuais de Browser Demo/export.
-- [ ] Usar subagentes: `explorer`, `gameplay_worker`, `qa_contract_auditor`, `perf_auditor` e `docs_handoff_auditor`.
-- [ ] Consumir `AudioEventBankReport v1` na Browser Demo sem mutar `AudioLiteReport v1`.
-- [ ] Cobrir preview local de `scene.start`, `ui.navigate`, `ui.activate`, `player.move`, `player.blocked` e `manual.preview`.
-- [ ] Guardar budget de HTML e paridade report/metadata antes de tocar exports.
-- [ ] Atualizar docs e handoff.
-- [ ] Rodar `npm test`, `npm run validate:scenes` e `npm run smoke`.
-
-Fora do pacote inicial:
-
-- [ ] Export interativo de UI.
-- [ ] Savegame canonico de UI.
-- [ ] Mixer completo, streaming de musica, audio espacial, asset playback real ou backend pesado.
-- [ ] Editor-lite, particle-lite, route solving, renderer novo ou 3D/glTF.
+H07 configurou CI em `.github/workflows/ci.yml`; sua primeira execucao hospedada deve ser conferida apos push/PR. H08 fechou save/replay; H09 demonstrou o jogo integrado. `docs/V2_REGRESSION_MATRIX.md` consolidou os baselines e casos negativos do exemplo; `docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md` reproduziu uma variante. A auditoria em `docs/V2_META4_EXIT_AUDIT.md` e a [reavaliacao focal](docs/V2_META4_AUTHORING_REASSESSMENT.md) preservam o historico; a [prova repetivel](docs/V2_REPEATABLE_AUTHORING_PROOF.md) fecha apenas autoria, sem generalizar a Meta 4.
 
 ---
 

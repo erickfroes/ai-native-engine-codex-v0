@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manutencao das skills do engine"
+  short_description: "Revise workflows e avalie selecao de skills"
+  default_prompt: "Use $maintain-engine-skills para revisar as skills locais, corrigir lacunas reais e registrar avaliacao estrutural e comportamental."

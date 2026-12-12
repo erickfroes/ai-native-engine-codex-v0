@@ -2,6 +2,24 @@
 
 ## Estado atual
 
+**Auditoria de 2026-12-08** — A V1 2D mantém o checkpoint. A autoria declarativa foi comprovada. O jogo integrado de produção e a matriz ampla seguem abertos. O [plano V2–V6](AAA_3D_PRODUCTION_PLAN.md) especifica provas futuras. Não há renderer 3D operacional demonstrado.
+
+O [pacote Codex](CODEX_ENGINE_INTEGRATION.md) inclui 19 skills locais, duas de plugin e o servidor com 46 ferramentas. A [avaliação](ENGINE_SKILLS_EVALUATION.md) separa a execução stdio da descoberta pelo cliente com transporte explícito. O plugin de duas skills foi instalado e removido em perfil temporário. Permanecem pendentes CI hospedada, instalação da distribuição com servidor independente do checkout e homologação de produção.
+
+## Histórico de entregas
+
+O [Farol Abissal](V2_REGRESSION_MATRIX.md) está jogável em `Farol-Abissal.html`. Duas cenas, conteúdo original, partida em Chrome com save e retomada e testes de regras ampliam a prova do segundo jogo. Os critérios gerais da Meta 4 permanecem em avaliação.
+
+O [corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos no Chrome, incluindo dois exports portáteis com PNGs e restauração local. A [matriz](V2_REGRESSION_MATRIX.md) também verifica a integridade do save canônico nas duas cenas. A [reavaliação](V2_META4_EXIT_AUDIT.md) mantém os critérios 1 e 3 parciais. O [diagnóstico H08](STATE_SNAPSHOT_V1.md) reproduziu a disputa no Windows e a fila por destino passou em 30 rodadas. H07 hospedado permanece pendente.
+
+Atualizacao operacional (2026-10-13): pacote de skills fechado com [catalogo](ENGINE_SKILLS_PACKAGE.md) de 16 locais e bootstrap de plugin separado, no ciclo `$continue-engine-slice -> skill de dominio -> $close-engine-slice -> convite`. Fontes OpenAI/skills.sh foram consultadas sem instalar, copiar ou publicar packs externos. Estrutura/quick validator 16 locais + 1 plugin, selecao cega 24/24, tooling 68/68, `skills:next`, cenas 13/13, suite/smoke 1032/1032 e dois cenarios somente leitura passaram localmente. MCP tutorial, diff e links conferidos; limite de symlink de arquivo `EPERM` em [Engine Skills Evaluation](ENGINE_SKILLS_EVALUATION.md). Este pacote nao altera runtime, schemas, cenas ou hashes H09 nem fecha gates de produto; naquele checkpoint, corredor em navegador real e H07 hospedado estavam pendentes.
+
+Atualizacao de continuidade historica (2026-09-27): H01-H06, H08 e **Jogo V2 pequeno integrado (H09)** fechados localmente. A prova Codex-first repetivel acrescentou o corredor fechado/aberto; a matriz V2 fixou um baseline separado para essas cenas e o prefab, com origem de override e movimento bloqueado/livre, sem alterar H09. Gates locais daquele checkpoint: `npm test` e `npm run smoke` 964/964, `validate:scenes` 13/13. O criterio de autoria da Meta 4 esta fechado no escopo declarativo; jogo integrado em escopo de producao e matriz V2 ampla seguem abertos. Naquele checkpoint, o proximo pacote era **verificacao interativa do corredor em navegador real**. A segunda fixture ainda nao cobre save, export H09 ou asset manifest. **CI Quality Gate v1 (H07)** esta configurado e validado localmente; a primeira execucao hospedada depende de push/PR. Evidencias e limites: `docs/V2_REPEATABLE_AUTHORING_PROOF.md`, `docs/V2_REGRESSION_MATRIX.md` e `docs/ENGINE_HARDENING_PLAN.md`.
+
+Historico do pacote documental: seis skills novas, nove skills locais verificadas estruturalmente, 12 casos de selecao e duas investigacoes independentes somente leitura. Naquela entrega: 891 testes, 8/8 cenas, smoke e MCP tutorial aprovados. Evidencias e limites em `docs/ENGINE_SKILLS_EVALUATION.md`. A SPEC original permanece identificada como visao parcialmente aspiracional; a implementacao atual e JavaScript ESM/Node.js, V1 2D.
+
+Compatibilidade H01: payloads comuns mantem bytes/checksum; campos especiais antes perdidos agora sao preservados e mudam o hash. Saves antigos com dados ja descartados carregam se o checksum for valido, sem recuperacao dos campos perdidos; payload preservado com checksum antigo incorreto e rejeitado. O custo de copia/canonicalizacao e as limitacoes da medicao estao no plano de hardening.
+
 A Meta 1 Headless e a Meta 2 Visual/Interativa estao concluidas como bases pequenas, deterministicas e automatizaveis por Codex.
 
 O projeto esta com a Meta 3 em estado **V1 Small 2D release-checkpointed**: colisao, overlap, bloqueio de movimento, colisao com tile layer, Browser Demo com regras reais de gameplay, templates, export HTML simples e workflow Codex-first estao documentados e validados.
@@ -51,6 +69,7 @@ Neste ponto, a fundacao de gameplay por entidade e tile ja existe:
 - V1 Small 2D Release Checkpoint;
 - Audio Lite v1 como primeiro incremento pos-checkpoint;
 - Audio Event Bank Manifest v1 como contrato report-only externo acima de `Audio Lite v1`, com `scenes/audio-game-feedback.scene.json` e `scenes/audio-game-feedback.audio-event-bank.json`;
+- Audio Browser Preview v1 como consumo local opt-in de `AudioEventBankReport v1` so na Browser Demo, com `--audio-event-bank`, seis cues pequenos, budget `<= 3 * 1024` e exports passivos;
 - UI System v1 como contrato declarativo/report para screens e widget tree, com consumo visual opt-in na Browser Demo/export;
 - UI Production Screens v1 com `scenes/ui-production-screens.scene.json`, menu/HUD ativos, pause autoravel inativo, paridade Browser Demo/export e budget de HTML;
 - UI Navigation/Focus Lite v1 como report-only derivado de `UiSystemReport v1`, com runtime/CLI/MCP e sem consumo visual;
@@ -86,9 +105,9 @@ Neste ponto, a fundacao de gameplay por entidade e tile ja existe:
 ## Foco atual recomendado
 
 1. Manter `Atlas Region Consumption v1`, `Atlas Region Binding Contract v1`, `Pathfinding Grid v1`, `Scene Composition Manifest v1`, `SceneTransitionReport v1`, `VisualRegressionBaselineReport v1`, `AssetManifestValidationReport v1`, `UI Action Semantics Lite v1`, `UI Local Screen State Lite v1`, `UI Input Step Lite v1`, `UI Explicit Input Lite v1`, `Browser UI Input Preview v1`, `Browser UI Input Preview Hardening Matrix v1` e `entity.prefab` v1 apenas em bugfix/compatibilidade.
-2. Abrir `Audio Browser Preview v1` como menor proximo passo seguro, consumindo `AudioEventBankReport v1` na Browser Demo com preview local, paridade de report e budget de HTML antes de tocar exports.
-3. Se a lacuna de validacao estrita for atacada, criar superficie opt-in nova em vez de mutar `validate-scene` / `SceneValidationReport v1`.
-4. Adiar editor-lite, particle-lite, route solving e 3D ate UI pequena e V2 estarem mais demonstradas.
+2. Conferir `npm run codex:progress` e retomar pelo [handoff](CODEX_HANDOFF.md). Preservar o browser do corredor e os testes de concorrência H08.
+3. Conferir a primeira execucao hospedada de H07 apos push/PR; preservar H01-H08 e seus contratos de save/replay.
+4. Preservar o jogo H09 e adiar editor-lite, particle-lite, route solving e 3D ate necessidade demonstrada e contrato proprio.
 
 ## Versoes de produto
 

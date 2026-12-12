@@ -124,7 +124,9 @@ Regras:
 
 - o HTML embute `metadata.spriteAnimation` derivado do `SpriteAnimationReport v1`;
 - a animacao visual so afeta drawCalls `sprite` com `assetSrc` carregavel;
-- o browser usa o timestamp do `requestAnimationFrame` para avancar frame localmente;
+- o browser acumula o tempo decorrido entre callbacks de `requestAnimationFrame` em um relogio local; o primeiro callback ancora o relogio sem herdar o tempo absoluto da pagina;
+- `Reset` reinicia a animacao no primeiro frame, inclusive no redraw imediato e no primeiro callback seguinte; callbacks posteriores avancam pelo tempo decorrido;
+- `Pause rendering` congela esse relogio e `Resume rendering` ancora novamente o timestamp, sem saltar pelo intervalo pausado;
 - sem `assetManifestPath` ou sem drawCall `sprite` compativel, o fallback visual atual permanece;
 - sem opt-in, a Browser Demo nao embute `metadata.spriteAnimation`.
 

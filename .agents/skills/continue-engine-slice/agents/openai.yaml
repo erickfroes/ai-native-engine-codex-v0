@@ -1,0 +1,4 @@
+interface:
+  display_name: "Continuar o recorte do engine"
+  short_description: "Execute o menor recorte recomendado no handoff"
+  default_prompt: "Use $continue-engine-slice para executar o menor recorte recomendado no CODEX_HANDOFF; finalize com $close-engine-slice."

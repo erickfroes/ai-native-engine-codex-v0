@@ -4,6 +4,8 @@ Este documento define a progressao da engine por versoes de produto, da V1 volta
 
 A engine e **AI-native**: cada versao deve ser construida de modo que Codex e subagentes consigam entender, validar, modificar e testar o projeto com baixo risco.
 
+Use o [plano de produção 3D](AAA_3D_PRODUCTION_PLAN.md) para os cenários de aceitação e o [guia de integração](CODEX_ENGINE_INTEGRATION.md) para o ciclo de desenvolvimento e a distribuição do projeto. Cada avanço requer evidência no projeto de referência. Os orçamentos de exemplo permanecem hipóteses até medição por alvo.
+
 ## Principios permanentes
 
 - Contratos antes de implementacao.
@@ -64,6 +66,7 @@ Capacidades alvo:
 - UI Input Step Lite v1 entregue como report-only opt-in derivado de `InputIntent v1`, `UiActionSemanticsReport v1` e `UiLocalScreenStateReport v1`, sem consumo interativo, sem mutar `InputIntent v1` e sem tocar loop/savegame;
 - UI Explicit Input Lite v1 entregue como contrato externo de `navigate`/`activate` e `UiExplicitInputStepReport v1`, separado de `InputIntent v1`, com runtime/CLI/MCP e sem consumo interativo naquele slice;
 - Browser UI Input Preview v1 entregue como consumo local opt-in de `navigate`/`activate` so na Browser Demo, mantendo exports, loop, replay, savegame e `RenderSnapshot v1` passivos;
+- Audio Browser Preview v1 entregue como consumo local opt-in de `AudioEventBankReport v1` so na Browser Demo, mantendo `Audio Lite v1` e exports HTML passivos;
 - Audio Lite v1 como primeiro pacote incremental pos-checkpoint;
 - Audio Event Bank Manifest v1 como contrato externo report-only para bancos/eventos pequenos acima de `Audio Lite v1`;
 - Sprite Animation v1 concluido como diagnostico declarativo runtime/CLI/MCP;
@@ -93,10 +96,14 @@ Criterio de saida:
 
 Objetivo: aumentar escala e conforto para jogos pequenos de producao indie.
 
+Gate previo de qualidade: a fila de [ENGINE_HARDENING_PLAN.md](ENGINE_HARDENING_PLAN.md) consolidou integridade de estado, schemas, registro de systems, validacao estrita de cenas, argumentos MCP, preview de audio, leituras de assets, save e ordenacao de replay (H01-H08). H07 passou localmente; sua primeira execucao hospedada aguarda push/PR. H09 demonstrou **Lantern Trail**, jogo de duas cenas com transicao operacional, save/load e export portatil, validado em CLI/MCP e Chrome real. A [matriz de regressao V2](V2_REGRESSION_MATRIX.md) fixou baselines visuais estruturais/bytes e casos negativos do jogo; o [guia de adaptacao](V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md) reproduziu uma variante. A [auditoria da Meta 4](V2_META4_EXIT_AUDIT.md) manteve os tres criterios de saida abertos naquele checkpoint; a divergencia pack↔marcador foi fechada no loader H09 antes de ampliar authoring.
+
+A [prova posterior de autoria repetivel](V2_REPEATABLE_AUTHORING_PROOF.md) fechou o segundo criterio no escopo declarativo, com skill, prefab, duas cenas, MCP e efeito no loop. Os criterios de jogo integrado e matriz de producao permanecem abertos; o veredito da auditoria original e historico.
+
 Capacidades alvo:
 
 - prefab/templates;
-- scene transition report e scene composition minima concluidos;
+- scene transition report e scene composition minima concluidos como diagnosticos; transicao operacional demonstrada no jogo H09;
 - UI system v1 e telas pequenas de producao com `ui.screen`;
 - audio v1;
 - sprite animation v1;
@@ -112,11 +119,15 @@ Codex/subagentes:
 - `asset_pipeline_architect` governa assets, atlas e manifests;
 - `tooling_editor_architect` governa editor-lite e UX de tooling;
 - `docs_handoff_auditor` mantem handoffs e guias de criacao de jogos;
-- skills para `create-gameplay-system`, `import-asset-pack` e, em V2, `author-ui-screen`.
+- catálogo operacional de 19 skills locais em [ENGINE_SKILLS_PACKAGE.md](ENGINE_SKILLS_PACKAGE.md), com autoria de UI/audio, composicao de cenas, auditoria de readiness e ciclo de continuidade; o plugin oferece duas skills separadas. `author-ui-screen` orienta contratos/report/preview existentes, nao adiciona interatividade de export ou save canonico de UI.
 
-Criterio de saida:
+Ampliacao de skills/docs/tooling fechada em 2026-10-13: 16 locais + bootstrap separado, estrutura/quick validator, selecao cega 24/24, dois cenarios somente leitura, tooling 68/68, suite/smoke 1032/1032 e cenas 13/13 passaram localmente; evidencias em [ENGINE_SKILLS_EVALUATION.md](ENGINE_SKILLS_EVALUATION.md). Esse pacote nao fechou os criterios 1/3 da Meta 4, browser real do corredor ou H07 hospedado; historico de 2026-09-27 permanece identificado.
 
-- um jogo 2D/2.5D pequeno, com multiplas cenas e UI, pode ser produzido sem refatorar a arquitetura.
+A [verificação do corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos, incluindo export portátil com sprites e estado local. O achado de concorrência H08 foi tratado na [publicação dos saves](STATE_SNAPSHOT_V1.md). Os critérios 1 e 3 e H07 hospedado seguem abertos.
+
+Gate de demonstracao H09:
+
+- [x] H09: um jogo 2D pequeno demonstra iniciar -> jogar -> trocar cena -> salvar/carregar -> exportar, com menu/HUD, cue sintetizado e sprite; CLI/MCP e navegador real validam o fluxo e o artefato exportado. Ver `docs/V2_INTEGRATED_GAME_H09.md`. Isto nao fecha os demais criterios de producao da V2.
 
 ## V3 - 3D indie
 
@@ -144,7 +155,7 @@ Codex/subagentes:
 
 Criterio de saida:
 
-- demo 3D pequena com mesh, material, camera, movimento e colisao simples.
+- Reproduzir a sala 3D com mesh, material, câmera, iluminação e colisão. Comparar simulação headless e renderizada, rejeitar assets inválidos e preservar a V1.
 
 ## V4 - AA runtime/editor
 
@@ -173,7 +184,7 @@ Codex/subagentes:
 
 Criterio de saida:
 
-- equipe pequena consegue produzir jogo AA de escopo controlado.
+- Uma equipe pequena produz um jogo AA limitado. Repetir edição, conflito, undo/redo e build por editor e automação, incluindo instalação limpa da integração Codex.
 
 ## V5 - 3D advanced / large games
 
@@ -199,7 +210,7 @@ Codex/subagentes:
 
 Criterio de saida:
 
-- projetos grandes podem ser mantidos com regressao automatica e budgets.
+- Em projeto grande, repetir a travessia sob carga com cache frio e quente. Medir CPU, GPU, RAM, VRAM e pausas por alvo, registrar a comparação e provar recuperação. Esta etapa precede V6.
 
 ## V6 - Caminho AAA 3D
 
@@ -220,12 +231,13 @@ Capacidades alvo:
 Criterio realista:
 
 - AAA nao e apenas grafico. Exige editor, pipeline, conteudo, QA, performance, build, plataforma, documentacao, suporte e equipe.
-- A engine so deve perseguir V6 depois que V1-V5 forem demonstradas com projetos reais.
+- A engine só deve perseguir V6 depois que V1–V5 forem demonstradas com projetos reais.
+- Homologar um título em cada plataforma declarada com patch e recuperação testados. Validar fora do checkout da engine o pacote de autoria, as skills e o MCP mantidos pela equipe.
 
 ## Linha de trabalho atual recomendada
 
 A partir do estado atual, seguir:
 
 1. Manter `Atlas Region Consumption v1`, `Atlas Region Binding Contract v1`, `Pathfinding Grid v1`, `Scene Composition Manifest v1`, `SceneTransitionReport v1`, `VisualRegressionBaselineReport v1`, `AssetManifestValidationReport v1`, `UI Local Screen State Lite v1`, `UI Input Step Lite v1`, `UI Explicit Input Lite v1`, `Browser UI Input Preview v1`, `Browser UI Input Preview Hardening Matrix v1` e `entity.prefab` v1 apenas em bugfix/compatibilidade.
-2. Abrir `Audio Browser Preview v1` como menor proximo passo seguro, consumindo `AudioEventBankReport v1` na Browser Demo com preview local, paridade de report e budget de HTML antes de tocar exports.
-3. Manter editor-lite, particle-lite, route solving e 3D indie para depois de UI pequena e V2 demonstradas.
+2. Preservar autoria Codex-first e baselines do corredor. Retomar o menor recorte pelo [handoff](CODEX_HANDOFF.md).
+3. Conferir a primeira execucao hospedada de H07 apos push/PR e preservar as regressoes H08/H09. Manter editor-lite, particle-lite, route solving e 3D indie subordinados aos criterios restantes da V2.

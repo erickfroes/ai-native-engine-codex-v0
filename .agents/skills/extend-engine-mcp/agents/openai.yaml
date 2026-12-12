@@ -1,0 +1,4 @@
+interface:
+  display_name: "Estender MCP da engine"
+  short_description: "Integre uma operação de domínio ao MCP e à CLI"
+  default_prompt: "Use $extend-engine-mcp para expor a operação solicitada e provar a paridade entre runtime, CLI e MCP."

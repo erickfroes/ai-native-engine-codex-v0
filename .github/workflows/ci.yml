@@ -1,0 +1,32 @@
+name: CI Quality Gate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Validate local skills
+        run: npm run validate:skills
+
+      - name: Run tests
+        run: npm test
+
+      - name: Validate scenes
+        run: npm run validate:scenes

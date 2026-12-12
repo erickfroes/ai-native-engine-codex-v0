@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autoria de telas UI do engine"
+  short_description: "Autore telas e acoes de UI declarativa"
+  default_prompt: "Use $author-ui-screen para autorar a tela pedida nos contratos existentes, validar reports e conferir o preview quando solicitado."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contratos de replicacao"
+  short_description: "Evolua mensagens e snapshots de rede"
+  default_prompt: "Use $add-networked-entity para evoluir o contrato de replicacao autorizado e validar mensagens, snapshots e replay."

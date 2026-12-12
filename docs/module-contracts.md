@@ -1,5 +1,7 @@
 # Contratos de módulo
 
+Nota de qualidade (2026-09-27): H03 fechou a cobertura das keywords usadas pelos schemas publicados no mini validador, com falha explicita para keyword desconhecida. H04A adicionou gate combinado estrito opt-in; o preflight V1 permanece minimo. O subconjunto suportado, as referencias fornecidas pelo registry e as evidencias estao no [plano de hardening](ENGINE_HARDENING_PLAN.md).
+
 ## Runtime V0
 
 A V0 tem um único objetivo operacional: transformar contrato de cena em algo carregável, validável e acionável via MCP.
@@ -17,6 +19,7 @@ A V0 tem um único objetivo operacional: transformar contrato de cena em algo ca
 
 - `engine/runtime/src/network/`:
   - gerar `world.snapshot` mínimo a partir de componentes replicados;
+  - ordenar IDs de entidades e kinds replicados por comparacao ordinal UTF-16, independente de locale;
   - validar a mensagem contra `schemas/net_message.schema.json`.
 
 - `engine/runtime/src/replay/`:
@@ -30,6 +33,13 @@ A V0 tem um único objetivo operacional: transformar contrato de cena em algo ca
 
 - `tools/mcp-server/src/`:
   - adaptar o runtime para o protocolo MCP via stdio.
+
+## MCP input schema enforcement v1
+
+- ver `docs/MCP_INPUT_SCHEMA_ENFORCEMENT_V1.md`;
+- todas as tools anunciadas em `tools/list` validam seus argumentos contra o `inputSchema` antes do despacho;
+- erros de argumento retornam `ToolInputError` estruturado em `tools/call`; erros de dominio preservam os reports da tool;
+- nome de tool desconhecido continua erro JSON-RPC `-32602`.
 
 ## Contratos importantes
 
@@ -93,6 +103,16 @@ Contrato público interno para preflight minimo de cena antes da execução do l
 - schema formal: `docs/schemas/scene-validation-report-v1.schema.json`.
 - cobre arquivo/JSON e systems conhecidos no caminho `validate-scene` / `validate_scene`;
 - nao substitui a validacao estrita por path (`validateSceneFile`) usada por consumidores que precisam de schema, invariantes de componentes e resolucao segura de `entity.prefab`.
+
+## Scene strict validation report v1 (opt-in)
+
+- ver `docs/SCENE_STRICT_VALIDATION_REPORT_V1.md`;
+- schema formal: `docs/schemas/scene-strict-validation-report-v1.schema.json`;
+- runtime: `buildSceneStrictValidationReportV1(path)`;
+- CLI: `validate-scene-strict <path> [--json]`;
+- MCP: `validate_scene_strict({ path })`;
+- valida shape antes de invariantes; combina systems conhecidos, invariantes e prefab seguro em erros versionados;
+- preserva o preflight padrao `SceneValidationReport v1` e o retorno interno de `validateSceneFile`.
 
 Separação explícita:
 
@@ -267,6 +287,7 @@ Compatibilidade:
 - Browser Playable Demo pode expor HUD Lite local opt-in com `render-browser-demo --gameplay-hud` ou `render_browser_demo({ gameplayHud: true })`;
 - Browser Playable Demo pode expor Playable Save/Load Lite local opt-in com `render-browser-demo --playable-save-load` ou `render_browser_demo({ playableSaveLoad: true })`;
 - Browser Playable Demo pode expor Audio Lite v1 diagnostico local opt-in com `render-browser-demo --audio-lite` ou `render_browser_demo({ audioLite: true })`;
+- Browser Playable Demo pode expor Audio Browser Preview v1 local opt-in com `render-browser-demo --audio-event-bank <manifest>` ou `render_browser_demo({ audioEventBankPath })`;
 - Browser Playable Demo pode expor Sprite Animation v1 visual local opt-in com `render-browser-demo --sprite-animation` ou `render_browser_demo({ spriteAnimation: true })`;
 - Browser Playable Demo pode expor Atlas/Material Manifest v1 sprite-only opt-in com `render-browser-demo --atlas-material-manifest` ou `render_browser_demo({ atlasMaterialManifestPath })`;
 - Browser Playable Demo pode expor UI System v1 visual local opt-in com `render-browser-demo --ui-system` ou `render_browser_demo({ uiSystem: true })`;
@@ -471,8 +492,25 @@ Contrato externo, opt-in e report-only para agrupar `audio.clip` em bancos/event
 - cada `banks[].events[].clipIds[]` deve referenciar um `audio.clip.fields.clipId` existente na cena.
 - `sceneAudio` do report reaproveita `AudioLiteReport v1` para clips/defaults/warnings/invalidRefs.
 - a fixture publica fica em `scenes/audio-game-feedback.scene.json` + `scenes/audio-game-feedback.audio-event-bank.json`.
-- nao altera `audio.clip` v1, `AudioLiteReport v1`, Browser Demo, exports HTML, `RenderSnapshot v1`, `run-loop`, replay ou save/load neste slice.
+- nao altera `audio.clip` v1, `AudioLiteReport v1`, `RenderSnapshot v1`, `run-loop`, replay ou save/load; Browser Demo so pode consumir esse report via `Audio Browser Preview v1` local opt-in e exports HTML continuam passivos.
 - nao e mixer, playback real de asset, preview de browser, inline de audio no export portatil, savegame de audio ou novo componente de cena.
+
+## Audio Browser Preview v1
+
+Contrato local e opt-in para consumir `AudioEventBankReport v1` apenas na Browser Playable Demo:
+
+- ver `docs/BROWSER_AUDIO_PREVIEW_V1.md`.
+- runtime helper: `buildAudioBrowserPreviewMetadataV1(manifestPath, { sceneAbsolutePath? })`.
+- Browser Demo runtime: `createBrowserPlayableDemoMetadataV1(scene, renderSnapshot, { audioBrowserPreview })`.
+- CLI: `render-browser-demo <scene> --audio-event-bank <manifest> [--json]`.
+- MCP: `render_browser_demo({ path, audioEventBankPath })`.
+- cobre `scene.start`, `ui.navigate`, `ui.activate`, `player.move`, `player.blocked` e `manual.preview`.
+- `audioLite` e `audioEventBankPath` sao mutuamente exclusivos neste slice.
+- o cue e browser-local e diagnostico; nao toca `audio.clip.fields.src`, nao usa `fetch`, URL remota, storage, import dinamico ou autoplay.
+- `AudioContext` e criado apenas sob gesto e retomado se estiver suspenso; falha ou ausencia da API produz status `Audio unavailable` sem interromper input/Canvas.
+- exports HTML continuam passivos; `--audio-event-bank` fora de `render-browser-demo` falha de forma previsivel.
+- o delta de HTML deve permanecer `<= 3 * 1024` bytes sobre a Browser Demo base.
+- nao altera `AudioEventBankReport v1`, `AudioLiteReport v1`, `RenderSnapshot v1`, loop, replay, savegame ou exports.
 
 ## UI System v1
 
@@ -632,6 +670,7 @@ Contrato declarativo minimo para animacao sprite inspecionavel:
 - o runtime headless gera apenas report deterministico; nao avanca frame, nao altera drawCalls e nao toca o `run-loop`.
 - `assetId` de animacao deve apontar para asset usado por algum `visual.sprite` da cena; referencias ausentes entram em `warnings` e `invalidRefs`.
 - Browser Demo: `render-browser-demo --asset-manifest <path> --sprite-animation` ou `render_browser_demo({ assetManifestPath, spriteAnimation: true })` embute `metadata.spriteAnimation` e anima drawCalls `sprite` asset-backed por crop local de sprite-sheet.
+- o clock visual usa deltas locais de `requestAnimationFrame`; `Reset` reinicia no primeiro frame e `Pause rendering` congela o tempo ate `Resume rendering`.
 - sem opt-in, a Browser Demo nao embute `metadata.spriteAnimation`.
 - sem `assetManifestPath` ou sem drawCalls `sprite` asset-backed, a Browser Demo preserva o fallback visual atual mesmo com metadata embutida.
 - nao altera `RenderSnapshot v1`, Simple HTML Export, Audio Lite, Movement Blocking, Tile Collision, InputIntent ou Save/Load.
@@ -777,6 +816,7 @@ Contrato público interno para catalogar os systems mínimos conhecidos do loop 
 
 - ver `docs/SYSTEM_REGISTRY_V1.md`.
 - schema formal: `docs/schemas/system-registry-v1.schema.json`.
+- Apenas nomes proprios do registro sao conhecidos; `toString`, `constructor` e `__proto__` nao herdam definicoes de `Object.prototype`.
 
 ## System Phase Registry v1 (metadata interna de classificação)
 
@@ -788,6 +828,7 @@ Classificação lógica de phases para systems conhecidos, sem reorganizar execu
 Regras:
 
 - `System Registry v1` continua fonte de verdade de `name`/`delta`/`deterministic`;
+- o lookup de phase tambem exige nome proprio registrado, sem phase implicita para nomes herdados;
 - `Loop Scheduler v1` continua fonte de verdade para ordem real por tick;
 - `System Phase Registry v1` não altera ordem de execução em v1.
 
@@ -817,6 +858,10 @@ Regra de compatibilidade:
 - O payload salvo é um `State Snapshot v1` serializado em JSON canônico e determinístico.
 - O envelope `savegame v1` preenche `saveVersion`, `contentVersion`, `seed`, `checksum` e `payloadRef`.
 - `checksum` usa `sha256` sobre o payload canônico.
+- H08 publica primeiro um payload imutavel `state-snapshot-v1.<sha256>.payload.json` e depois o envelope fixo por arquivos temporarios e rename no mesmo diretorio; o envelope e o ponto de commit. Falha antes dele preserva o save anterior carregavel.
+- O loader v1 aceita tambem `payloadRef` legado `state-snapshot-v1.payload.json`; schema e versao nao mudam. Bytes/checksum do payload comum permanecem, mas o envelope novo tem outro `payloadRef`. Payloads orfaos podem restar; nao ha fsync/garantia de queda de energia, lock de escritores ou coleta automatica.
+- A serializacao e a copia de estado preservam chaves JSON proprias, inclusive `__proto__`, sem mudar prototipos. Payloads comuns mantem bytes/hashes; entradas cujo campo era omitido passam a inclui-lo no checksum.
+- Saves antigos com campos ja descartados nao recuperam esses dados. Payloads que ainda contem o campo com checksum legado que o ignorava falham na verificacao, sem fallback permissivo. Detalhes em `docs/STATE_SNAPSHOT_V1.md`.
 - `payloadRef` é resolvido relativo ao diretório do save e não pode escapar desse diretório.
 - Load falha de forma previsível quando o envelope é inválido para `validateSaveFile`.
 - Load falha de forma previsível quando o `checksum` diverge do payload salvo.
@@ -919,6 +964,20 @@ Contrato opt-in para rastrear composicao de prefab por path/origem/override sem 
 - `inspect-prefab-usage` / `inspect_prefab_usage` permanecem em `PrefabUsageReport v1`.
 - nao e nested prefab, nao resolve prefabs em objetos de cena em memoria e nao altera `RenderSnapshot v1`.
 
+## V2 Integrated Game Pack/Session/Export v1 (H09)
+
+- contrato e limites: `docs/V2_INTEGRATED_GAME_H09.md`.
+- matriz de regressao do exemplo: `docs/V2_REGRESSION_MATRIX.md`; fixture privada de baselines em `fixtures/v2-regression/lantern-trail.baseline.json`, sem novo formato publico.
+- guia de adaptacao reproduzivel: `docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md`; copia do pack original, com objetivo, marcador e asset ajustados em conjunto, sem novo contrato publico.
+- auditoria dos criterios de saida: `docs/V2_META4_EXIT_AUDIT.md`; reproduziu historicamente divergencia entre objetivo do pack e marcador da cena, agora rejeitada pelo loader H09.
+- schemas: `docs/schemas/v2-game-pack-v1.schema.json` e `docs/schemas/v2-game-session-v1.schema.json`.
+- fixture publica: `scenes/v2-mini/v2-mini.game-pack.json`, duas cenas, Asset Manifest v1, sprite PNG e actions reproduziveis.
+- runtime: `loadV2GamePackV1`, `runV2GameFlowV1`, `buildPortableV2GameV1` e `exportPortableV2GameV1`; core puro `createV2GameSessionV1`, `stepV2GameSessionV1` e conversao bidirecional para `StateSnapshot v1`.
+- CLI: `run-v2-game <pack> --actions <json> [--save-out <dir>] --json` e `export-v2-game <pack> --out <html> --json`.
+- MCP: `run_v2_game({ path, actions, saveOutDir? })` e `export_v2_game({ path, outputPath })`.
+- transicao e objetivo sao operacionais no core e no HTML. `--save-out` usa Savegame v1 canonico; Save/Load browser usa payload StateSnapshot v1 em textarea/localStorage. Audio H09 e cue Web Audio sintetizado sob gesto, nao playback de asset. Os exports V1/v2 anteriores permanecem passivos para audio/input de UI.
+- o loader H09 exige `gate.<nextSceneId>` e `goal.lantern` com transform inteiro alinhado a `exit`/`goal` em celulas de 32 px e camera na origem quando houver `camera.viewport`; falha antes de save/export para divergencia. Usa cena resolvida por path, inclusive prefab, sem endurecer Scene Document v1 ou `validate_scene` legado.
+
 ## V1 Small 2D Game Creation Guide
 
 Contrato operacional de workflow para criar jogos pequenos 2D a partir de Game Templates v1:
@@ -944,4 +1003,4 @@ Contrato operacional de release para declarar a V1 Small 2D como release-checkpo
 - nao adiciona schema novo, runtime novo, comando CLI novo ou tool MCP nova.
 - nao altera Scene Document v1, RenderSnapshot v1, Browser Demo Local State v1, MovementBlockingReport v1, TileCollisionReport v1 ou Simple HTML Export v1.
 - registra que a V1 fica aberta apenas para bugfix, hardening e compatibilidade.
-- Audio Lite v1, Audio Event Bank Manifest v1 report-only, UI System v1 visual opt-in, UI Production Screens v1, UI Navigation/Focus Lite v1 report-only, UI Action Semantics Lite v1 report-only, UI Local Screen State Lite v1 report-only, UI Input Step Lite v1 report-only, UI Explicit Input Lite v1, UI Explicit Input Step Lite v1, UI Regression Matrix v1, Browser UI Input Preview v1, Browser UI Input Preview Hardening Matrix v1, Sprite Animation v1, Portable HTML Export v2, Prefab System v1, Visual Regression Baseline v1, Scene Transition Report v1, Scene Composition Manifest v1, Pathfinding Grid v1, Atlas/Material Manifest v1, Atlas Region Consumption v1 sprite-only e Atlas Region Binding Contract v1 ja foram entregues como incrementos pequenos pos-checkpoint; `entity.prefab` v1 deve ficar congelado para bugfix/compatibilidade; o audit pequeno de lacunas V2 esta registrado em `docs/V2_GAP_AUDIT.md`; o proximo pacote recomendado e `Audio Browser Preview v1`, preservando exports passivos para UI input.
+- Audio Lite v1, Audio Event Bank Manifest v1 report-only, Audio Browser Preview v1, UI System v1 visual opt-in, UI Production Screens v1, UI Navigation/Focus Lite v1 report-only, UI Action Semantics Lite v1 report-only, UI Local Screen State Lite v1 report-only, UI Input Step Lite v1 report-only, UI Explicit Input Lite v1, UI Explicit Input Step Lite v1, UI Regression Matrix v1, Browser UI Input Preview v1, Browser UI Input Preview Hardening Matrix v1, Sprite Animation v1, Portable HTML Export v2, Prefab System v1, Visual Regression Baseline v1, Scene Transition Report v1, Scene Composition Manifest v1, Pathfinding Grid v1, Atlas/Material Manifest v1, Atlas Region Consumption v1 sprite-only e Atlas Region Binding Contract v1 ja foram entregues como incrementos pequenos pos-checkpoint; `entity.prefab` v1 deve ficar congelado para bugfix/compatibilidade; o audit pequeno de lacunas V2 esta registrado em `docs/V2_GAP_AUDIT.md`; `State Integrity Hardening v1 (H01)`, `Schema Coverage Hardening v1 (H03)`, `Systems Registry Own-Key Hardening v1 (H02)`, `Scene Strict Validation Hardening v1 (H04A)`, `MCP Input Schema Enforcement v1 (H04B)`, `Audio Browser Preview Hardening Matrix v1 (H05)` e `Export Asset Read Sharing v1 (H06)` foram concluidos com regressoes; H07 configurou CI e passou localmente, aguardando a primeira execucao hospedada; H08 corrigiu publicacao de save e ordenacao do replay com regressoes; H09 entregou jogo integrado opt-in com duas cenas; o plano de correcoes pendentes esta em `docs/ENGINE_HARDENING_PLAN.md`. Audio Browser Preview v1 e seu hardening H05 estao entregues, preservando os exports legados passivos para UI input e audio; o export H09 tem cues sintetizados.

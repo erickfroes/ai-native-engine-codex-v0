@@ -47,7 +47,7 @@ export async function materializePortableExportAssetSrcV2(renderSnapshot, assetM
   }
 
   const assetRootDir = path.dirname(path.resolve(assetManifestPath));
-  const dataUrlByAssetSrc = new Map();
+  const dataUrlPromiseByAssetSrc = new Map();
   const drawCalls = await Promise.all(renderSnapshot.drawCalls.map(async (drawCall) => {
     if (
       !drawCall ||
@@ -64,15 +64,15 @@ export async function materializePortableExportAssetSrcV2(renderSnapshot, assetM
       return cloneDrawCall(drawCall);
     }
 
-    let dataUrl = dataUrlByAssetSrc.get(drawCall.assetSrc);
-    if (!dataUrl) {
-      dataUrl = await readAssetAsDataUrl(path.resolve(assetRootDir, drawCall.assetSrc), drawCall.assetSrc);
-      dataUrlByAssetSrc.set(drawCall.assetSrc, dataUrl);
+    let dataUrlPromise = dataUrlPromiseByAssetSrc.get(drawCall.assetSrc);
+    if (!dataUrlPromise) {
+      dataUrlPromise = readAssetAsDataUrl(path.resolve(assetRootDir, drawCall.assetSrc), drawCall.assetSrc);
+      dataUrlPromiseByAssetSrc.set(drawCall.assetSrc, dataUrlPromise);
     }
 
     return {
       ...drawCall,
-      assetSrc: dataUrl
+      assetSrc: await dataUrlPromise
     };
   }));
 

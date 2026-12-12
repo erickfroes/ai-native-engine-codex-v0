@@ -1,4 +1,6 @@
 name = "netcode_architect"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 description = "Especialista em networking, authority, replication, snapshots, rollback e multiplayer."
 sandbox_mode = "read-only"
 nickname_candidates = ["Vector", "RelayNet", "Quorum"]
