@@ -14,7 +14,7 @@ Plano de resposta a auditoria de qualidade de 2026-09-27. H01-H06, H08, H09, a m
 - Browser real do corredor verificado em 2026-10-13: cinco casos CLI/API com blocking on/off, Canvas nativo, reset/foco/pausa/WASD e zero erros/requests externos. Evidencias e limites em `V2_AUTHORING_BROWSER_VERIFICATION.md`; nenhum renderer ou baseline mudou.
 - A [publicação H08](STATE_SNAPSHOT_V1.md) agora ordena renames por destino. Próximo recorte no [handoff](CODEX_HANDOFF.md). Ver a avaliação atual em V2_META4_EXIT_AUDIT.md.
 - Integridade e contratos foram fechados antes do jogo H09; preservar o slice sem refatoracao ampla.
-- Editor-lite, particle-lite, route solving e 3D exigem necessidade demonstrada e contrato separado. A Meta 4 permanece aberta.
+- Editor-lite, particle-lite, route solving e 3D exigem necessidade demonstrada e contrato separado. Consulte o fechamento delimitado em [Meta 4](V2_META4_EXIT_AUDIT.md).
 
 P1 significa risco alto de integridade/confianca em contratos; P2 significa defeito ou lacuna a corrigir antes do gate V2; P3 significa melhoria guiada por evidencia. Os estados `reproduzido na auditoria`, `por inspecao` e `planejado` nao significam `corrigido`.
 

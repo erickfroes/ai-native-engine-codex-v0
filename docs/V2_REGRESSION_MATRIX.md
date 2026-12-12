@@ -1,5 +1,18 @@
 # Matriz de regressão V2
 
+## Escala no mesmo mundo · 2026-12-12
+
+`node --test engine/runtime/test/v2-world-scale.test.mjs` compara 600 ticks contínuos com uma retomada por save canônico no tick 300. Estado final idêntico em 60 mil e 300 mil atualizações. Em `npm run bench:v2:world`, o Chrome 157 headless sem GPU no Windows x64, Ryzen 7 5700X, desenhou as raposas em Canvas 960 × 540 por pelo menos 60 s por carga. O Node mediu separadamente 30 ciclos de snapshot, gravação e recarga por carga.
+
+| Entidades em movimento | Ticks no Chrome | p95 entre quadros | p95 salvar e recarregar | Bytes do save no teste |
+|---:|---:|---:|---:|---:|
+| 100 | 3646 | 16,7 ms | 12,572 ms | 19280 |
+| 500 | 3661 | 16,8 ms | 16,171 ms | 96180 |
+
+Limites locais de 33,4 ms e 100 ms respectivamente. O teste mede movimento ECS e desenho compartilhando um sprite. Não mede 500 agentes com IA, multiplayer, dispositivos físicos móveis ou estabilidade de várias horas.
+
+O teste de atlas detectou divergência entre manifesto e PNG. Após corrigir a fixture para 32 × 16 e reposicionar a região órfã, 35 testes passaram, incluindo falha por ausência e restauração do export idêntico. O consumo é de sprites, sem ativar tiles ou materiais 3D.
+
 ## Correio da Lua
 
 Use `npm run build:lua`, `node --test games/correio-da-lua/campaign.test.mjs`, `npm run smoke:lua` e `npm run bench:lua`. A campanha usa o núcleo puro de sessão V1 com dez cenas lógicas. O loader e o export genérico H09 continuam restritos a dois arquivos de cena. Esta campanha possui montagem própria e não expõe sua lógica específica por MCP.

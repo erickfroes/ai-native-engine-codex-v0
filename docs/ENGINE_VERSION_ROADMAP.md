@@ -1,5 +1,7 @@
 # Engine Version Roadmap
 
+Em 2026-12-12, [Meta 4 demonstrada em pequenos jogos 2D](V2_META4_EXIT_AUDIT.md) e [primeiro experimento de câmera V3](AAA_3D_PRODUCTION_PLAN.md) validado sem renderização. Os marcos anteriores abaixo preservam o histórico.
+
 Este documento define a progressao da engine por versoes de produto, da V1 voltada a jogos pequenos ate uma visao futura de engine 3D AAA.
 
 A engine e **AI-native**: cada versao deve ser construida de modo que Codex e subagentes consigam entender, validar, modificar e testar o projeto com baixo risco.

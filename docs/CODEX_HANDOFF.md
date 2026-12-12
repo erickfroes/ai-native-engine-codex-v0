@@ -6,9 +6,9 @@ Pagina de partida para humanos e Codex. A funcao deste arquivo e responder rapid
 
 - Versao atual: V1 Small 2D release-checkpointed.
 - Politica atual: V1 apenas bugfix, hardening e compatibilidade.
-- Meta em andamento: Meta 4 / V2 2D-2.5D indie production.
+- Meta em andamento: Meta 5 / V3 experimental. V1 em manutenção e [Meta 4 demonstrada em 2D](V2_META4_EXIT_AUDIT.md).
 - H01–H09 validados localmente. H07 também passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822).
-- A prioridade vem do diário e da linha de seguimento abaixo. Meta 4 continua aberta.
+- A prioridade vem do diário e da linha de seguimento abaixo.
 - Em 2026-12-08, auditamos o [caminho V2–V6](AAA_3D_PRODUCTION_PLAN.md) e a [integração do Codex](CODEX_ENGINE_INTEGRATION.md). Há 19 skills locais, duas de plugin e 46 ferramentas MCP. Use `$review-engine-slice` para o parecer da etapa antes do fechamento.
 - Pacote operacional de skills fechado em 2026-10-13: 16 locais, selecao cega 24/24, tooling 68/68, suite/smoke 1032/1032 e cenas 13/13; evidencias em `docs/ENGINE_SKILLS_EVALUATION.md`. Contrato H09 em `docs/V2_INTEGRATED_GAME_H09.md`.
 - Audio Browser Preview v1 e seu hardening H05 estao entregues, com smoke no Chrome real.
@@ -19,8 +19,8 @@ Pagina de partida para humanos e Codex. A funcao deste arquivo e responder rapid
 - [x] Meta 1 / V0 Headless concluida.
 - [x] Meta 2 / Visual-interativa minima concluida.
 - [x] Meta 3 / V1 Small 2D release-checkpointed.
-- [ ] Meta 4 / V2 indie em andamento.
-- [ ] Meta 5+ aguardam V2 demonstrada.
+- [x] Meta 4 no escopo indie pequeno 2D.
+- [ ] Meta 5 iniciada em isolamento.
 - [x] Atlas Region Consumption v1 sprite-only opt-in fechado para Browser Demo e Portable HTML Export v2.
 - [x] Atlas Region Binding Contract v1 fechado para sprites via `visual.sprite.fields.atlasBindingId`, sideband versionado/hash e tiles report-only.
 - [x] UI Production Screens v1 fechado com `scenes/ui-production-screens.scene.json`, menu/HUD ativos, pause autoravel inativo, paridade Browser Demo/export e budgets de HTML.
@@ -142,13 +142,21 @@ Antes deste registro, 699 arquivos, 3791926 bytes sem .git e 19617 linhas MJS fo
 {"id":"LUA","state":"VALIDATING","proof":"Chrome 157 completou 336 movimentos e 30 campanhas adicionais, falha de armazenamento, restauração após dano, sino e troca de fase. 500 sessões headless. Farol passou após extração de helpers.","resources":"Orquestrador e QA, perfis e saves engine-lua-browser-*, engine-lua-preview-* e engine-farol-* em os.tmpdir removidos ao fim de cada execução. HTMLs entregáveis permanentes."}
 {"id":"LUA","state":"DONE","proof":"npm run smoke 1050/1050 e tutorial válido, validate:scenes 13/13, validate:skills 19 locais + 2 plugin. 30 campanhas extras e 10080 passos no Chrome. SHA-256 do HTML em V2_REGRESSION_MATRIX.md."}
 {"id":"M4-ESCALA","state":"READY","owner":"orquestrador","priority":8,"needs":["LUA"],"acceptance":"Medir carga no mesmo mundo com entidades de gameplay, verificar determinismo e recuperação e decidir o critério 3 com a matriz completa."}
+{"id":"M4-ESCALA","state":"IN_PROGRESS","proof":"MCP normal e strict em movement e atlas-sprite-consumption. Corrigida divergência 64x32 vs 32x16 em fixture de atlas."}
+{"id":"M4-ESCALA","state":"VALIDATING","proof":"35 testes de atlas e 2 de carga passaram. Bench 100/500 no mesmo mundo dentro de 33,4 e 100 ms p95.","resources":"Orquestrador remove perfis, HTML e saves engine-world-load-*, engine-world-scale-* e atlas-region-runtime-* em os.tmpdir ao encerrar as provas."}
+{"id":"M4-ESCALA","state":"DONE","proof":"Smoke 1054/1054. V2_REGRESSION_MATRIX.md e V2_META4_EXIT_AUDIT.md fecham produção indie pequena 2D. Revisão de arquitetura, render e assets recomenda separar contratos 3D."}
+{"id":"V3-CAM","state":"READY","priority":9,"owner":"orquestrador","needs":["M4-ESCALA"],"acceptance":"Projetar pontos conforme AAA_3D_PRODUCTION_PLAN.md sem alterar consumidores 2D e rejeitar ciclos e planos inválidos."}
+{"id":"V3-CAM","state":"IN_PROGRESS","proof":"Experimento puro em spatial/project-points.mjs sem contrato público, renderer ou importação."}
+{"id":"V3-CAM","state":"VALIDATING","proof":"Teste focal confirma 150, 100 e 125 px, clipping, hierarquia e entradas inválidas."}
+{"id":"V3-CAM","state":"DONE","proof":"node --test engine/runtime/test/project-points.test.mjs passou 3/3. Perspectiva com translação apenas, fronteira em module-contracts.md."}
+{"id":"V3-SCENE","state":"READY","priority":10,"owner":"orquestrador","needs":["V3-CAM"],"acceptance":"Definir Scene3D Document v1 separado com fixture positiva, negativos de hierarquia e câmera e compatibilidade das cenas V1."}
 ```
 
 ## Linha de seguimento recomendada
 
-### `M4-ESCALA Verificar entidades ativas no mesmo mundo`
+### `V3-SCENE Definir o contrato mínimo de cena 3D`
 
-Use a [matriz V2](V2_REGRESSION_MATRIX.md) como ponto de partida. Separe sessões independentes, efeitos visuais e entidades de gameplay. Exercite 100 e 500 entidades no mesmo mundo com capacidades existentes, verifique estado, restauração e repetibilidade e documente os limites. Confronte o conjunto com o critério 3, sem promover V3 antes dos pré-requisitos do roadmap.
+Partir da [prova de câmera](AAA_3D_PRODUCTION_PLAN.md) e do contrato experimental em module-contracts.md. Manter cenas 2D independentes. Não incluir GPU, importador ou editor neste recorte.
 
 ## Pendências externas e compatibilidade
 

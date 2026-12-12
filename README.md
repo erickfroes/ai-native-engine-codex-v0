@@ -12,7 +12,7 @@ Abra `Farol-Abissal.html` diretamente no navegador. Conduza Nina pelas duas zona
 
 Recrie o HTML com `npm run build:farol`. Rode `node --test games/farol-abissal/rules.test.mjs` e `npm run smoke:farol` (Chrome instalado). O [registro da matriz](docs/V2_REGRESSION_MATRIX.md) delimita o que a sessão V2 e a camada do jogo verificam.
 
-**V1 2D com checkpoint, V2 em desenvolvimento.** O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) liga cada versão a um jogo de referência, riscos e critérios de saída. O [guia de integração com Codex](docs/CODEX_ENGINE_INTEGRATION.md) cobre configuração, testes, autoria e a futura distribuição do projeto. 3D e produção AAA permanecem objetivos de longo prazo.
+**V1 2D com checkpoint, V2 demonstrada em jogos indie pequenos 2D e V3 experimental.** O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) liga cada versão a um jogo de referência, riscos e critérios de saída. O [guia de integração com Codex](docs/CODEX_ENGINE_INTEGRATION.md) cobre configuração, testes, autoria e a futura distribuição do projeto. A câmera 3D já tem testes de perspectiva. O renderizador 3D continua pendente.
 
 Este repositorio fechou as Metas 1 e 2 e possui um slice V1 Small 2D release-checkpointed para gameplay basico, export HTML simples e templates copiar-e-adaptar.
 

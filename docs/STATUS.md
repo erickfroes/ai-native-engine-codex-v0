@@ -2,13 +2,13 @@
 
 ## Estado atual
 
-**Auditoria de 2026-12-08** — A V1 2D mantém o checkpoint. A autoria declarativa foi comprovada. O jogo integrado de produção e a matriz ampla seguem abertos. O [plano V2–V6](AAA_3D_PRODUCTION_PLAN.md) especifica provas futuras. Não há renderer 3D operacional demonstrado.
+**2026-12-12** — V1 em manutenção. [V2 demonstrada no escopo indie pequeno 2D](V2_META4_EXIT_AUDIT.md). H07 passou no GitHub Actions. A [V3](AAA_3D_PRODUCTION_PLAN.md) começou com uma câmera matemática, sem renderizador 3D.
 
-O [pacote Codex](CODEX_ENGINE_INTEGRATION.md) inclui 19 skills locais, duas de plugin e o servidor com 46 ferramentas. A [avaliação](ENGINE_SKILLS_EVALUATION.md) separa a execução stdio da descoberta pelo cliente com transporte explícito. O plugin de duas skills foi instalado e removido em perfil temporário. Permanecem pendentes CI hospedada, instalação da distribuição com servidor independente do checkout e homologação de produção.
+O [pacote Codex](CODEX_ENGINE_INTEGRATION.md) inclui 19 skills locais, duas de plugin e o servidor com 46 ferramentas. A [avaliação](ENGINE_SKILLS_EVALUATION.md) separa a execução stdio da descoberta pelo cliente com transporte explícito. O plugin de duas skills foi instalado e removido em perfil temporário. Permanecem pendentes instalação da distribuição com servidor independente do checkout e homologação de produção.
 
 ## Histórico de entregas
 
-[Correio da Lua](V2_REGRESSION_MATRIX.md) concluiu dez fases e 336 movimentos no Chrome. O critério 1 da Meta 4 foi demonstrado para jogos pequenos 2D com regras próprias. O critério 3 segue em avaliação. Farol Abissal e Correio da Lua compartilham a validação de rota e o empacotamento de módulos para uso offline.
+[Correio da Lua](V2_REGRESSION_MATRIX.md) concluiu dez fases e 336 movimentos no Chrome. O critério 1 da Meta 4 foi demonstrado para jogos pequenos 2D com regras próprias. Farol Abissal e Correio da Lua compartilham a validação de rota e o empacotamento de módulos para uso offline.
 
 O [corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos no Chrome, incluindo dois exports portáteis com PNGs e restauração local. A [matriz](V2_REGRESSION_MATRIX.md) também verifica a integridade do save canônico nas duas cenas. O [diagnóstico H08](STATE_SNAPSHOT_V1.md) reproduziu a disputa no Windows e a fila por destino passou em 30 rodadas. H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822).
 

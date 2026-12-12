@@ -25,6 +25,7 @@
     "smoke:farol": "npm run build:farol && node ./tools/browser-farol-smoke.mjs",
     "build:lua": "node ./games/correio-da-lua/build.mjs",
     "bench:lua": "node ./games/correio-da-lua/bench.mjs",
+    "bench:v2:world": "node ./tools/bench-v2-world.mjs",
     "smoke:lua": "npm run build:lua && node ./tools/browser-lua-smoke.mjs",
     "smoke:authoring:browser": "node ./tools/browser-authoring-repeat-smoke.mjs",
     "bench:v2:export": "node ./tools/bench-v2-mini-export.mjs"

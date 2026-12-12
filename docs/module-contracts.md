@@ -1,5 +1,11 @@
 # Contratos de módulo
 
+## Projeção V3 experimental
+
+`engine/runtime/src/spatial/project-points.mjs` expõe internamente `projectPoints(nodes, camera)`. Cada nó tem id textual único, parent opcional por id e translation local [X,Y,Z] em metros. A câmera usa position global, width e height em pixels, verticalFov em graus e 0 < near < far em metros. Sistema destro, +Y acima, visão −Z. Apenas translações.
+
+Retorna na ordem original id e visible, com pixelX e pixelY contínuos a partir do canto superior esquerdo para pontos visíveis, incluindo bordas e planos. Grafo inválido, posição não finita ou câmera inválida interrompem a chamada. Sem dependência de ECS, formato de cena, CLI, MCP ou renderização 2D.
+
 Nota de qualidade (2026-09-27): H03 fechou a cobertura das keywords usadas pelos schemas publicados no mini validador, com falha explicita para keyword desconhecida. H04A adicionou gate combinado estrito opt-in; o preflight V1 permanece minimo. O subconjunto suportado, as referencias fornecidas pelo registry e as evidencias estao no [plano de hardening](ENGINE_HARDENING_PLAN.md).
 
 ## Runtime V0

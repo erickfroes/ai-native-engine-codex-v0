@@ -41,7 +41,9 @@ Com a Meta 4 demonstrada, começar pela transformação de uma sala, sem exigir 
 
 **Saída proposta** — Percorrer uma sala com malha, material, luz, câmera e obstáculo. Comparar o mesmo roteiro headless e com render nos ticks de referência. Medir capturas fixas com tolerância declarada por backend, registrar diferenças visuais e manter regressões V1. Comparar candidatos a backend por plataformas, depuração, custo de distribuição e tempo de quadro na mesma sala. `asset_pipeline_architect` revisa o importador, `render_architect` avalia o quadro e `engine_architect` confere a independência do gameplay.
 
-#### Primeiro experimento de câmera proposto
+#### Primeiro experimento de câmera validado sem renderizador
+
+Em 2026-12-12, `node --test engine/runtime/test/project-points.test.mjs` confirmou os três pontos abaixo e os negativos. [Contrato interno](module-contracts.md). Scene3D continua pendente.
 
 Uma fixture em metros, sistema destro, +Y para cima e câmera na origem olhando para −Z permite testar perspectiva sem escolher GPU. Para viewport de 200 × 200 com origem no canto superior esquerdo, campo vertical de 90° e planos a 0,1 e 10 m, use um pai em (1, 0, 0) e filho local em (0, 0, −2), sem rotação. O ponto global (1, 0, −2) deve aparecer em (150, 100) px. Deslocar a câmera +1 m em X centraliza o ponto. Voltar a câmera à origem e dobrar a profundidade do filho para −4 m deve projetá-lo em (125, 100) px.
 

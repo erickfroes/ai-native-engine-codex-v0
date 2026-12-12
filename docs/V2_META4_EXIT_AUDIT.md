@@ -1,12 +1,12 @@
 # Auditoria dos criterios de saida da Meta 4
 
-## Após Correio da Lua
+## Fechamento da Meta 4 · produção indie 2D de pequeno porte
 
 **Critério 1 demonstrado no escopo de jogo pequeno 2D.** A [campanha](V2_REGRESSION_MATRIX.md) usa as operações de sessão V1 sem alterar o núcleo do engine. O caminho executado no navegador cobre menu, dez cenas, coleta, HUD, efeitos, salvamento, retomada, conclusão e reinício no HTML offline. As mecânicas próprias, a trilha sintetizada, a arte procedural e o empacotamento ficam no jogo. A comprovação diz respeito à produção com esse núcleo, sem generalizar o loader H09, a interface MCP ou a 2.5D.
 
 **Critério 2 preservado** pela autoria declarativa repetível. O terceiro jogo não substitui essa evidência.
 
-**Critério 3 em avaliação.** A matriz cobre os cinco domínios no conjunto dos exemplos. Separe métricas de sessões headless, quadros de navegador e inimigos na mesma cena. Resultados locais não constituem um orçamento portátil de produção.
+**Critério 3 demonstrado no escopo medido.** A [matriz](V2_REGRESSION_MATRIX.md) reúne gameplay, visual, saves, exports e manifestos em Lantern Trail, corredor, Farol Abissal e Correio da Lua. A campanha repetida e os testes com 100 e 500 entidades no mesmo mundo acrescentam estabilidade, recuperação determinística e limites locais de latência. Isso permite iniciar a pesquisa V3 isolada. Não certifica produção 2.5D geral, qualquer hardware ou um lançamento público da V2.
 
 **H07 verificado.** A [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822) conferiu skills, 1046 testes e 13 cenas no Ubuntu 24.04. As referências abaixo à ausência de execução hospedada descrevem checkpoints anteriores.
 

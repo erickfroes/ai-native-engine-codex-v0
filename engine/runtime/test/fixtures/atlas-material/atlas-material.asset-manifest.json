@@ -5,8 +5,8 @@
       "id": "atlas.world",
       "type": "image",
       "src": "images/atlas-world.png",
-      "width": 64,
-      "height": 32
+      "width": 32,
+      "height": 16
     }
   ]
 }

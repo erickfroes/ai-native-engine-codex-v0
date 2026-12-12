@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -52,6 +52,25 @@ async function createAtlasManifestWithSpriteRegion(t, regionId) {
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2));
   return manifestPath;
 }
+
+test('atlas bounds match the source PNG and a restored atlas reproduces the portable artifact', async context => {
+  const { assets } = JSON.parse(await readFile(atlasAssetManifestPath, 'utf8'));
+  const atlas = assets.find(asset => asset.id === 'atlas.world');
+  const bytes = await readFile(path.join(fixtureDir, atlas.src));
+  assert.deepEqual([atlas.width, atlas.height], [bytes.readUInt32BE(16), bytes.readUInt32BE(20)]);
+  const manifest = await createAtlasManifestWithSpriteRegion(context, 'player.idle');
+  const image = path.join(path.dirname(manifest), atlas.src);
+  await mkdir(path.dirname(image), { recursive: true });
+  const build = () => buildPortableHtmlGameExportV2(atlasScenePath, { atlasMaterialManifestPath: manifest });
+  await writeFile(image, bytes);
+  const first = await build();
+  await rm(image);
+  await assert.rejects(build(), /ENOENT.*atlas-world\.png/);
+  await writeFile(image, bytes);
+  const restored = await build();
+  assert.equal(restored.htmlHash, first.htmlHash);
+  assert.equal(restored.html, first.html);
+});
 
 function createRepeatedAtlasSpriteScene(count) {
   return {

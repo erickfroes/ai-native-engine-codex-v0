@@ -28,8 +28,8 @@ O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) detalha os projetos d
 - [x] Meta 1 / V0 Headless completa.
 - [x] Meta 2 / Visual-interativa minima completa.
 - [x] Meta 3 / V1 Small 2D release-checkpointed.
-- [ ] Meta 4 / V2 2D/2.5D indie production em andamento.
-- [ ] Meta 5 / V3 3D indie ainda nao iniciada.
+- [x] Meta 4 / V2 demonstrada em produção indie pequena 2D.
+- [ ] Meta 5 / V3 iniciada com projeção em perspectiva sem renderizador.
 - [ ] Meta 6 / V4 runtime/editor AA ainda nao iniciada.
 - [ ] Meta 7 / V5-V6 AAA aspiracional ainda nao iniciada.
 
@@ -208,9 +208,9 @@ Criterio de saida da Meta 4:
 
 - [x] Um jogo 2D pequeno com múltiplas cenas, UI, áudio, save/load e assets pode ser produzido sem refatorar a arquitetura. Correio da Lua usa dez cenas lógicas na sessão V1, com regras e montagem próprias. [Escopo da prova](docs/V2_META4_EXIT_AUDIT.md).
 - [x] Codex consegue gerar cenas/prefabs/mecanicas usando skills e MCP, no escopo declarativo: duas provas independentes autoram cena/prefab por arquivo, uma skill de autoria foi selecionada e usada, MCP valida/inspeciona, e o override do portao muda o blocking observado no loop e no browser real. Isto nao demonstra novo system, writer MCP ou integracao H09; ver `docs/V2_REPEATABLE_AUTHORING_PROOF.md`.
-- [ ] Matriz de produção V2. Há evidências para gameplay, visual, saves, exports e manifestos. As métricas do Correio da Lua são locais. Falta comparar o custo e a estabilidade em sessões longas com limites reproduzíveis.
+- [x] Matriz de produção indie 2D com campanhas repetidas, 100 e 500 entidades no mesmo mundo e recuperação determinística.
 
-Ver [avaliação dos critérios](docs/V2_META4_EXIT_AUDIT.md). Meta 4 permanece aberta pelo critério 3.
+Ver [avaliação dos critérios](docs/V2_META4_EXIT_AUDIT.md). Limites locais para pequenos jogos 2D.
 
 ---
 
@@ -220,9 +220,9 @@ Objetivo: introduzir 3D de forma controlada, depois de V2 demonstrada.
 
 Pre-requisitos:
 
-- [ ] Meta 4 validada com jogo exemplo real.
-- [ ] Atlas/Material Manifest v1 e asset pipeline repetivel estabilizados.
-- [ ] Boundaries 2D/3D revisados por `engine_architect`, `render_architect` e `asset_pipeline_architect`.
+- [x] Meta 4 validada com jogo exemplo real.
+- [x] Atlas/Material Manifest v1 repetível no caminho de sprites, com teste de restauração.
+- [x] Boundaries 2D/3D revisados por `engine_architect`, `render_architect` e `asset_pipeline_architect`.
 
 ### Contratos 3D
 
@@ -267,7 +267,7 @@ Objetivo: amadurecer a engine para equipe pequena e producao AA de escopo contro
 
 Pre-requisitos:
 
-- [ ] Meta 4 demonstrada com jogo 2D/2.5D.
+- [x] Meta 4 demonstrada com jogo 2D/2.5D.
 - [ ] Meta 5 demonstrada com demo 3D indie, se o editor for cobrir 3D.
 - [ ] Tooling CLI/MCP suficiente para o editor nao ser GUI-only.
 
