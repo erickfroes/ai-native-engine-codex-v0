@@ -1,5 +1,17 @@
 # Matriz de regressão V2
 
+## Correio da Lua
+
+Use `npm run build:lua`, `node --test games/correio-da-lua/campaign.test.mjs`, `npm run smoke:lua` e `npm run bench:lua`. A campanha usa o núcleo puro de sessão V1 com dez cenas lógicas. O loader e o export genérico H09 continuam restritos a dois arquivos de cena. Esta campanha possui montagem própria e não expõe sua lógica específica por MCP.
+
+- **Jogabilidade.** Dez bosques de 16×10, 30 cartas, inventário de sinos, dano, recuperação e perseguição por até quatro corujas. A rota de referência conclui em 336 passos. Não há limite de tempo. A trilha e efeitos são sintetizados por Web Audio. Saída audível não medida.
+- **Visual e export.** Arte original de capa gerada com ImageGen. O manifesto validado via MCP e os testes fixam tamanho e hash do PNG, layout das dez fases e incorporação da ilustração no HTML. O desenho usa 32 sprites gerados em Canvas, chão pré-renderizado e 112 vaga-lumes animados, distintos dos NPCs. HTML com 2781474 bytes e SHA-256 `8a523017ac3bba3a9f07f8cb8c8883848bd74903868347be34b389dcea0759d8`. O hash identifica esse build, sem pretensão de equivalência de pixels entre GPUs.
+- **Persistência.** A sessão canônica guarda a posição e fase. O save local inclui também a rota para reconstruir inventário e adversários. O teste restaura cada fase e rejeita sessão incompatível. O Chrome recarrega na terceira fase e no meio da primeira com duas vidas, um sino e cinco passos protegidos. Também cobre JSON corrompido e recusa de armazenamento. A validação de rota e o empacotamento de imports locais são compartilhados com Farol Abissal. O HTML recompilado do Farol tem SHA-256 `a6483ee6dfefd3d61b06cf6492be9ed1edb969057492c90b69c87c6237a927cd`.
+- **Carga local.** Em Windows x64, Node 24.15.0, 100 e 500 sessões independentes avançaram em lote por 33600 e 168000 movimentos em 126 e 461 ms. Restauração com comparação completa em 119 e 438 ms, com 642 bytes por save final. São medidas de uma rodada em memória, sem rede e sem centenas de inimigos ativos na mesma cena.
+- **Navegador.** Chrome 157.0.8103.81 headless, perfil isolado, GPU desativada, HTML local. Na rodada de referência o primeiro carregamento levou 146 ms. Cadência de requestAnimationFrame de aproximadamente 60 Hz em janelas de 1,3 a 1,6 s por fase, sem solicitações externas. Heap JS amostrado via CDP de 1,64 a 2,77 MB. A medição não inclui toda a memória do processo ou o custo em hardware móvel.
+
+- **Estabilidade.** O smoke percorre ainda 30 campanhas sem recarregar a página, pelos botões, com um quadro de espera por fase. Todos os 10080 passos chegaram ao fim com 30 cartas entregues por campanha. O heap JS após coleta forçada foi de 1085484 bytes no ciclo 1, 1132008 no ciclo 10 e 1144948 no ciclo 30. A série verifica reinício e retenção nesse intervalo. Não mede vazamentos de longa duração, memória da GPU ou desempenho em celulares.
+
 ## Farol Abissal
 
 O usuário testou o jogo e relatou funcionamento normal. A confirmação cobre a experiência geral, sem discriminar plataforma, percurso, áudio ou salvamento. No checkpoint local, `Farol-Abissal.html` tem SHA-256 `55812e868310511f7a6975f4cb63314757000691772d1c6fbb81c9dc54ed024f`. A conferência do arquivo encontrou uma cópia de cada PNG, de `rules.mjs`, de `play.mjs` e do núcleo `v2-game-session-v1.mjs`. O hash identifica a cópia inspecionada localmente.

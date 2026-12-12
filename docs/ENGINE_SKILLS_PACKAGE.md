@@ -2,7 +2,7 @@
 
 O projeto mantém **19 skills locais** em `.agents/skills/` e **duas skills de plugin**. [AGENTS.md](../AGENTS.md) reúne regras globais. O [handoff](CODEX_HANDOFF.md) define a prioridade. Consulte a [avaliação](ENGINE_SKILLS_EVALUATION.md) para resultados por data e o [guia de integração](CODEX_ENGINE_INTEGRATION.md) para o MCP, as fontes OpenAI e skills.sh e os critérios de distribuição.
 
-A entrega original criou instrucoes e ajustou planejamento; nao corrigiu os defeitos do runtime. Depois, H01-H06, H08 e H09 foram fechados e validados localmente; H07 configurou o gate CI e passou localmente, com execucao hospedada ainda pendente de push/PR. Ampliar skills/docs/tooling nao fecha gates de runtime, browser ou producao V2.
+A entrega original criou instrucoes e ajustou planejamento; nao corrigiu os defeitos do runtime. Depois, H01-H06, H08 e H09 foram fechados e validados localmente; H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822). Ampliar skills/docs/tooling nao fecha gates de runtime, browser ou producao V2.
 
 ## Catalogo e uso
 
@@ -143,4 +143,4 @@ npm run smoke
 - Avaliar os 30 casos positivos/negativos de `fixtures/skills/selection-cases.json` com avaliador independente. Entregar somente prompts e nomes/descricoes, sem `required`/`forbidden`; comparar escolhas com o gabarito depois. Nao usar correspondencia de palavras como avaliacao de selecao.
 - Exercitar dois cenarios somente leitura por avaliador independente: A, plano de continuidade; B, auditoria de fechamento. O mesmo agente pode receber ambos, com artefatos brutos e sem respostas esperadas; registrar fronteiras de autorizacao e o convite, sem iniciar o proximo recorte.
 - Os gates gerais do repositorio acima continuam pertinentes ao pacote. Browser, performance, MCP de cena e comandos H09 entram quando a superficie correspondente for afetada; nao estender a cobertura H09 para o corredor.
-- Registrar estrutura, selecao, comportamento, runtime, mock/VM e navegador real como evidencias distintas em [Engine Skills Evaluation](ENGINE_SKILLS_EVALUATION.md). No checkpoint operacional, browser real do corredor ainda estava pendente; a verificacao posterior tem doc propria. Criterios 1/3 da Meta 4 e H07 hospedado permanecem pendentes.
+- Registrar estrutura, selecao, comportamento, runtime, mock/VM e navegador real como evidencias distintas em [Engine Skills Evaluation](ENGINE_SKILLS_EVALUATION.md). No checkpoint operacional, browser real do corredor ainda estava pendente; a verificacao posterior tem doc propria. Veja o estado atual em CODEX_HANDOFF.md.

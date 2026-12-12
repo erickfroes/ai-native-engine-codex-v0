@@ -1,11 +1,12 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
+import { browserSource } from '../browser-source.mjs';
 import { fileURLToPath } from 'node:url';
 import { loadV2GamePackV1 } from '../../engine/runtime/src/game/v2-game-export-v1.mjs';
 import { buildRenderSnapshotV1 } from '../../engine/runtime/src/render/build-render-snapshot-v1.mjs';
 import { materializePortableExportAssetSrcV2 } from '../../engine/runtime/src/render/materialize-portable-export-asset-src-v2.mjs';
 
 const local = file => new URL(file, import.meta.url);
-const source = async file => (await readFile(local(file), 'utf8')).replaceAll('\r\n', '\n');
+const source = file => browserSource(local(file), file === 'rules.mjs' ? ['../route-save.mjs'] : []);
 const { pack, scenesById, assetManifestPath } = await loadV2GamePackV1(fileURLToPath(local('farol.game-pack.json')));
 const images = new Map();
 for (const scene of pack.scenes) {

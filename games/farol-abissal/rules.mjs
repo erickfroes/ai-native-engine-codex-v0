@@ -1,3 +1,5 @@
+import { restoreRoute } from '../route-save.mjs';
+
 export const routes = ["RURURRURRDDDRDRUUUU","RRDRRURRDRLDDDDLRURRD"];
 export const levels = {
   recife: {
@@ -43,9 +45,6 @@ export function dive(pack, engine, path = '') {
 }
 
 export function restoreDive(pack, engine, saved) {
-  if (saved?.version !== 1 || typeof saved.path !== 'string') throw Error('Save inválido');
-  const state = dive(pack, engine, saved.path);
-  const restored = engine.gameSessionFromStateSnapshotV1(pack, saved.snapshot);
-  if (JSON.stringify(restored) !== JSON.stringify(state.session)) throw Error('Rota incompatível com o save');
-  return state;
+  return restoreRoute(saved, path => dive(pack, engine, path),
+    snapshot => engine.gameSessionFromStateSnapshotV1(pack, snapshot));
 }

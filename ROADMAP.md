@@ -33,11 +33,11 @@ O [plano de produção 3D](docs/AAA_3D_PRODUCTION_PLAN.md) detalha os projetos d
 - [ ] Meta 6 / V4 runtime/editor AA ainda nao iniciada.
 - [ ] Meta 7 / V5-V6 AAA aspiracional ainda nao iniciada.
 
-A [prova de autoria repetível](docs/V2_REPEATABLE_AUTHORING_PROOF.md) fechou o critério de autoria declarativa. O jogo integrado de produção e a matriz ampla seguem abertos. Veja a prioridade no [handoff](docs/CODEX_HANDOFF.md).
+A [prova de autoria repetível](docs/V2_REPEATABLE_AUTHORING_PROOF.md) fechou o critério de autoria declarativa. A [matriz V2](docs/V2_REGRESSION_MATRIX.md) inclui Correio da Lua e seus limites de escala.
 
 ## Prioridade de qualidade antes de novas features
 
-A auditoria encontrou defeitos de integridade e validacao mesmo com a suite verde. O plano rastreavel, evidencias, skills e gates estao em [docs/ENGINE_HARDENING_PLAN.md](docs/ENGINE_HARDENING_PLAN.md). H01-H06, H08 e H09 foram implementados e validados localmente; H07 tem workflow configurado e gates locais validados, com primeira execucao hospedada pendente.
+A auditoria encontrou defeitos de integridade e validacao mesmo com a suite verde. O plano rastreavel, evidencias, skills e gates estao em [docs/ENGINE_HARDENING_PLAN.md](docs/ENGINE_HARDENING_PLAN.md). H01-H06, H08 e H09 foram implementados e validados localmente; H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822).
 
 - [x] Em 2026-12-08, catálogo com 19 skills locais, duas de plugin, revisão de etapa e verificação do servidor com 46 ferramentas. A prova de descoberta do cliente usa transporte explícito. Consulte a [avaliação](docs/ENGINE_SKILLS_EVALUATION.md).
 - [x] Pacote original de seis skills e alinhamento documental validados em 2026-09-27; resultados historicos em [docs/ENGINE_SKILLS_EVALUATION.md](docs/ENGINE_SKILLS_EVALUATION.md).
@@ -50,7 +50,7 @@ A auditoria encontrou defeitos de integridade e validacao mesmo com a suite verd
 - [x] H04B: argumentos das 44 tools MCP validados contra `inputSchema` antes do despacho; extras, obrigatorios ausentes e tipos errados cobertos; suite 922/922, cenas 8/8 e smoke passaram.
 - [x] H05: preview on/off e entradas invalidas cobertos; contexto de audio, input, imagem, fallback e reset+frames verificados no Chrome real; clock local documentado. Suite 926/926, cenas 8/8 e smoke passaram.
 - [x] H06: Promise de leitura compartilhada por asset e por materializacao no export portatil; 100 sprites/um asset passaram de 100 para 1 leitura, dois assets de 100 para 2, HTML/hash preservados; suite 929/929, cenas 8/8 e smoke passaram.
-- [x] H07: workflow GitHub Actions com Node 24, `npm test` e `npm run validate:scenes` em passos sequenciais; YAML e gates locais verificados. A primeira execucao hospedada continua pendente de push/PR. Lint/typecheck e extracoes ficam para slices com valor demonstrado.
+- [x] H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822) com Ubuntu 24.04, Node 24, validação das skills, 1046 testes e 13 cenas.
 - [x] H08: falha entre payload/envelope reproduzida e corrigida por payload associado ao checksum + publicacao atomica do envelope; loader v1 legado preservado. Replay com IDs Unicode agora usa ordem ordinal estavel entre collators. Suite 935/935, cenas 8/8 e smoke passaram.
 - [x] H09: Lantern Trail integra duas cenas, transicao, HUD/menu, save/load e HTML portatil; CLI/MCP, 943 testes, 10/10 cenas, smoke e Chrome real passaram.
 
@@ -206,11 +206,11 @@ Objetivo: sair de demo e chegar a uma base de producao pequena para jogos 2D/2.5
 
 Criterio de saida da Meta 4:
 
-- [ ] Um jogo 2D/2.5D pequeno com múltiplas cenas, UI, áudio, save/load e assets pode ser produzido sem refatorar a arquitetura. Lantern Trail e [Farol Abissal](docs/V2_META4_EXIT_AUDIT.md) demonstram duas produções 2D com o mesmo núcleo. O Farol tem regras e montagem próprias. O alcance geral da V2 permanece em avaliação.
+- [x] Um jogo 2D pequeno com múltiplas cenas, UI, áudio, save/load e assets pode ser produzido sem refatorar a arquitetura. Correio da Lua usa dez cenas lógicas na sessão V1, com regras e montagem próprias. [Escopo da prova](docs/V2_META4_EXIT_AUDIT.md).
 - [x] Codex consegue gerar cenas/prefabs/mecanicas usando skills e MCP, no escopo declarativo: duas provas independentes autoram cena/prefab por arquivo, uma skill de autoria foi selecionada e usada, MCP valida/inspeciona, e o override do portao muda o blocking observado no loop e no browser real. Isto nao demonstra novo system, writer MCP ou integracao H09; ver `docs/V2_REPEATABLE_AUTHORING_PROOF.md`.
-- [ ] Regression matrix cobre gameplay, visual, saves, exports e manifests em escopo de producao V2. A [matriz](docs/V2_REGRESSION_MATRIX.md) protege Lantern Trail e o corredor com save e export de sprites. O corredor usa cenas avulsas e falta evidência de escala de produção.
+- [ ] Matriz de produção V2. Há evidências para gameplay, visual, saves, exports e manifestos. As métricas do Correio da Lua são locais. Falta comparar o custo e a estabilidade em sessões longas com limites reproduzíveis.
 
-Auditoria historica dos tres criterios em `docs/V2_META4_EXIT_AUDIT.md`; apos a prova repetivel, apenas o criterio de autoria foi fechado. A Meta 4 permanece aberta.
+Ver [avaliação dos critérios](docs/V2_META4_EXIT_AUDIT.md). Meta 4 permanece aberta pelo critério 3.
 
 ---
 
@@ -351,7 +351,7 @@ Pre-requisitos:
 
 Consulte a [linha vigente](docs/CODEX_HANDOFF.md) e `npm run codex:progress`. Preserve os baselines H09 e do corredor. A [publicação de saves H08](docs/STATE_SNAPSHOT_V1.md) serializa renames para o mesmo destino dentro do módulo.
 
-H07 configurou CI em `.github/workflows/ci.yml`; sua primeira execucao hospedada deve ser conferida apos push/PR. H08 fechou save/replay; H09 demonstrou o jogo integrado. `docs/V2_REGRESSION_MATRIX.md` consolidou os baselines e casos negativos do exemplo; `docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md` reproduziu uma variante. A auditoria em `docs/V2_META4_EXIT_AUDIT.md` e a [reavaliacao focal](docs/V2_META4_AUTHORING_REASSESSMENT.md) preservam o historico; a [prova repetivel](docs/V2_REPEATABLE_AUTHORING_PROOF.md) fecha apenas autoria, sem generalizar a Meta 4.
+H07 foi validado na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822). H08 fechou save/replay; H09 demonstrou o jogo integrado. `docs/V2_REGRESSION_MATRIX.md` consolidou os baselines e casos negativos do exemplo; `docs/V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md` reproduziu uma variante. A auditoria em `docs/V2_META4_EXIT_AUDIT.md` e a [reavaliacao focal](docs/V2_META4_AUTHORING_REASSESSMENT.md) preservam o historico; a [prova repetivel](docs/V2_REPEATABLE_AUTHORING_PROOF.md) fecha apenas autoria, sem generalizar a Meta 4.
 
 ---
 

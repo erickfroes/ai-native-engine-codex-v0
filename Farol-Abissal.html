@@ -267,6 +267,8 @@ export function gameSessionFromStateSnapshotV1(pack, snapshot) {
   return copyState(state);
 }
 
+import { restoreRoute } from 'data:text/javascript;base64,ZXhwb3J0IGZ1bmN0aW9uIHJlc3RvcmVSb3V0ZShkYXRhLCByZXBsYXlSb3V0ZSwgcmVhZFNuYXBzaG90KSB7CiAgaWYgKGRhdGE/LnZlcnNpb24gIT09IDEgfHwgdHlwZW9mIGRhdGEucGF0aCAhPT0gJ3N0cmluZycpIHRocm93IEVycm9yKCdTYXZlIGludsOhbGlkbycpOwogIGNvbnN0IHNlc3Npb24gPSByZWFkU25hcHNob3QoZGF0YS5zbmFwc2hvdCk7CiAgY29uc3Qgc3RhdGUgPSByZXBsYXlSb3V0ZShkYXRhLnBhdGgpOwogIGlmIChKU09OLnN0cmluZ2lmeShzZXNzaW9uKSAhPT0gSlNPTi5zdHJpbmdpZnkoc3RhdGUuc2Vzc2lvbikpIHRocm93IEVycm9yKCdQZXJjdXJzbyBpbmNvbXBhdMOtdmVsIGNvbSBvIHNhdmUnKTsKICByZXR1cm4gc3RhdGU7Cn0K';
+
 export const routes = ["RURURRURRDDDRDRUUUU","RRDRRURRDRLDDDDLRURRD"];
 export const levels = {
   recife: {
@@ -312,11 +314,8 @@ export function dive(pack, engine, path = '') {
 }
 
 export function restoreDive(pack, engine, saved) {
-  if (saved?.version !== 1 || typeof saved.path !== 'string') throw Error('Save inválido');
-  const state = dive(pack, engine, saved.path);
-  const restored = engine.gameSessionFromStateSnapshotV1(pack, saved.snapshot);
-  if (JSON.stringify(restored) !== JSON.stringify(state.session)) throw Error('Rota incompatível com o save');
-  return state;
+  return restoreRoute(saved, path => dive(pack, engine, path),
+    snapshot => engine.gameSessionFromStateSnapshotV1(pack, snapshot));
 }
 
 const engine = { createV2GameSessionV1, stepV2GameSessionV1, gameSessionFromStateSnapshotV1 };

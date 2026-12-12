@@ -1,0 +1,6 @@
+{
+  "assetManifestVersion": 1,
+  "assets": [
+    { "id": "lua.noite", "type": "image", "src": "noite.png", "width": 1672, "height": 941 }
+  ]
+}

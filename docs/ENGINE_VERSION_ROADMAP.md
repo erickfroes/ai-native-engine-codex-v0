@@ -96,9 +96,9 @@ Criterio de saida:
 
 Objetivo: aumentar escala e conforto para jogos pequenos de producao indie.
 
-Gate previo de qualidade: a fila de [ENGINE_HARDENING_PLAN.md](ENGINE_HARDENING_PLAN.md) consolidou integridade de estado, schemas, registro de systems, validacao estrita de cenas, argumentos MCP, preview de audio, leituras de assets, save e ordenacao de replay (H01-H08). H07 passou localmente; sua primeira execucao hospedada aguarda push/PR. H09 demonstrou **Lantern Trail**, jogo de duas cenas com transicao operacional, save/load e export portatil, validado em CLI/MCP e Chrome real. A [matriz de regressao V2](V2_REGRESSION_MATRIX.md) fixou baselines visuais estruturais/bytes e casos negativos do jogo; o [guia de adaptacao](V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md) reproduziu uma variante. A [auditoria da Meta 4](V2_META4_EXIT_AUDIT.md) manteve os tres criterios de saida abertos naquele checkpoint; a divergencia pack↔marcador foi fechada no loader H09 antes de ampliar authoring.
+Gate previo de qualidade: a fila de [ENGINE_HARDENING_PLAN.md](ENGINE_HARDENING_PLAN.md) consolidou integridade de estado, schemas, registro de systems, validacao estrita de cenas, argumentos MCP, preview de audio, leituras de assets, save e ordenacao de replay (H01-H08). H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822). H09 demonstrou **Lantern Trail**, jogo de duas cenas com transicao operacional, save/load e export portatil, validado em CLI/MCP e Chrome real. A [matriz de regressao V2](V2_REGRESSION_MATRIX.md) fixou baselines visuais estruturais/bytes e casos negativos do jogo; o [guia de adaptacao](V2_LANTERN_TRAIL_ADAPTATION_GUIDE.md) reproduziu uma variante. A [auditoria da Meta 4](V2_META4_EXIT_AUDIT.md) manteve os tres criterios de saida abertos naquele checkpoint; a divergencia pack↔marcador foi fechada no loader H09 antes de ampliar authoring.
 
-A [prova posterior de autoria repetivel](V2_REPEATABLE_AUTHORING_PROOF.md) fechou o segundo criterio no escopo declarativo, com skill, prefab, duas cenas, MCP e efeito no loop. Os criterios de jogo integrado e matriz de producao permanecem abertos; o veredito da auditoria original e historico.
+A [prova posterior de autoria repetivel](V2_REPEATABLE_AUTHORING_PROOF.md) fechou o segundo criterio no escopo declarativo, com skill, prefab, duas cenas, MCP e efeito no loop. Correio da Lua ampliou a prova de jogo integrado. A [matriz](V2_REGRESSION_MATRIX.md) ainda precisa de evidência de estabilidade prolongada.
 
 Capacidades alvo:
 
@@ -123,7 +123,7 @@ Codex/subagentes:
 
 Ampliacao de skills/docs/tooling fechada em 2026-10-13: 16 locais + bootstrap separado, estrutura/quick validator, selecao cega 24/24, dois cenarios somente leitura, tooling 68/68, suite/smoke 1032/1032 e cenas 13/13 passaram localmente; evidencias em [ENGINE_SKILLS_EVALUATION.md](ENGINE_SKILLS_EVALUATION.md). Esse pacote nao fechou os criterios 1/3 da Meta 4, browser real do corredor ou H07 hospedado; historico de 2026-09-27 permanece identificado.
 
-A [verificação do corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos, incluindo export portátil com sprites e estado local. O achado de concorrência H08 foi tratado na [publicação dos saves](STATE_SNAPSHOT_V1.md). Os critérios 1 e 3 e H07 hospedado seguem abertos.
+A [verificação do corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos, incluindo export portátil com sprites e estado local. O achado de concorrência H08 foi tratado na [publicação dos saves](STATE_SNAPSHOT_V1.md). H07 foi confirmado no GitHub Actions.
 
 Gate de demonstracao H09:
 
@@ -240,4 +240,4 @@ A partir do estado atual, seguir:
 
 1. Manter `Atlas Region Consumption v1`, `Atlas Region Binding Contract v1`, `Pathfinding Grid v1`, `Scene Composition Manifest v1`, `SceneTransitionReport v1`, `VisualRegressionBaselineReport v1`, `AssetManifestValidationReport v1`, `UI Local Screen State Lite v1`, `UI Input Step Lite v1`, `UI Explicit Input Lite v1`, `Browser UI Input Preview v1`, `Browser UI Input Preview Hardening Matrix v1` e `entity.prefab` v1 apenas em bugfix/compatibilidade.
 2. Preservar autoria Codex-first e baselines do corredor. Retomar o menor recorte pelo [handoff](CODEX_HANDOFF.md).
-3. Conferir a primeira execucao hospedada de H07 apos push/PR e preservar as regressoes H08/H09. Manter editor-lite, particle-lite, route solving e 3D indie subordinados aos criterios restantes da V2.
+3. Preservar o gate H07 e as regressoes H08/H09. Manter editor-lite, particle-lite, route solving e 3D indie subordinados aos criterios restantes da V2.

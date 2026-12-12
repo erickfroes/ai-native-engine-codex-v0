@@ -13,7 +13,7 @@ Este plano propõe provas para decidir cada avanço. O [roadmap](../ROADMAP.md) 
 | [Matriz V2](V2_REGRESSION_MATRIX.md) e [corredor no Chrome](V2_AUTHORING_BROWSER_VERIFICATION.md) | Prefab, override de bloqueio, loop e comportamento visual do corredor | Save, assets e export integrados nessa segunda prova. Um hash estrutural não mede pixels nem tempo de quadro |
 | [Plano por versão](ENGINE_VERSION_ROADMAP.md) e [especificação](../SPEC.md) | V1 2D com checkpoint, V2 em curso, implementação JS/Node e SVG/Canvas/HTML | Cena e render 3D, editor AA, pipeline profissional e título em produção. A escolha de backend e qualquer migração de stack continuam abertas |
 
-A **Meta 4** tem autoria declarativa demonstrada no critério 2. Jogo integrado de produção e matriz ampla permanecem abertos nos critérios 1 e 3. Antes de ampliar o jogo, isolar a rejeição intermitente `EPERM` na publicação de saves H08. Aguardar o término de todos os escritores, verificar o último envelope e seu payload e separar erro de publicação de corrupção. Uma nova passagem verde não explica a ocorrência. Conferir a execução hospedada H07 quando houver um run identificável.
+A **Meta 4** tem autoria declarativa e produção de jogo 2D demonstradas. Consulte a [avaliação](V2_META4_EXIT_AUDIT.md) e a [matriz](V2_REGRESSION_MATRIX.md) para o alcance de Correio da Lua. H08 foi tratado com publicação serial por destino e H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822).
 
 ## Fronteiras para evoluir sem quebrar a V1
 
@@ -31,7 +31,7 @@ A primeira opção é isolar cada capacidade atrás de dados versionados. Uma tr
 
 ### V2 · Farol de Sal
 
-Após H08, tentar expressar um segundo brief com os contratos atuais. Uma operadora ativa duas estações em ordem livre, cruza o cais, retorna a uma área e restaura o farol. Medir a primeira limitação antes de ampliar o formato. Se o pack H09 rejeitar a topologia, capturar um caso mínimo e propor uma extensão opt-in que preserve Lantern Trail.
+Proposta alternativa, ainda sem execução. Tentar expressar um segundo brief com os contratos atuais. Uma operadora ativa duas estações em ordem livre, cruza o cais, retorna a uma área e restaura o farol. Medir a primeira limitação antes de ampliar o formato. Se o pack H09 rejeitar a topologia, capturar um caso mínimo e propor uma extensão opt-in que preserve Lantern Trail.
 
 **Saída proposta** — Outra pessoa reproduz a autoria e o jogo em checkout limpo. Verificar ação de UI, evento de gameplay, feedback, HUD, duas ordens de ativação, restauração intermediária e conclusão no HTML offline. Cobrir gameplay, visual, saves, exports e manifestos. Remover um asset, adulterar um checksum e quebrar uma transição. Verificar rejeição previsível e ausência de saída parcial. `gameplay_worker` acompanha a sessão e `qa_contract_auditor` compara runtime, CLI e MCP. Decidir separadamente os critérios 1 e 3.
 

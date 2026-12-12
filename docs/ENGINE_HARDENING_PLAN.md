@@ -1,18 +1,18 @@
 # Engine Hardening Plan
 
-Plano de resposta a auditoria de qualidade de 2026-09-27. H01-H06, H08, H09, a matriz de regressao V2 e o guia de adaptacao do jogo foram implementados e validados localmente; H07 tem workflow configurado e validacao local, com execucao hospedada ainda pendente de push/PR. A auditoria dos criterios de saida da Meta 4 em `docs/V2_META4_EXIT_AUDIT.md` reproduziu divergencia pack↔marcador; o hardening H09 posterior a fechou. A prova Codex-first repetivel fechou depois apenas o criterio de autoria; os outros dois continuam abertos. A entrega do pacote de skills, isoladamente, nao encerra defeitos.
+Plano de resposta a auditoria de qualidade de 2026-09-27. H01-H06, H08, H09, a matriz de regressao V2 e o guia de adaptacao do jogo foram implementados e validados localmente; H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822). A auditoria dos criterios de saida da Meta 4 em `docs/V2_META4_EXIT_AUDIT.md` reproduziu divergencia pack↔marcador; o hardening H09 posterior a fechou. A prova Codex-first repetível demonstrou autoria. A avaliação atual está em V2_META4_EXIT_AUDIT.md. A entrega do pacote de skills, isoladamente, nao encerra defeitos.
 
 ## Estado e ordem de execucao
 
 - V1 Small 2D permanece release-checkpointed, aberta para bugfix, hardening e compatibilidade.
 - Audio Browser Preview v1 e seu hardening H05 foram entregues com smoke em navegador real.
-- Concluidos localmente: H01, H02, H03, H04A, H04B, H05, H06, H07, H08, **Jogo V2 pequeno integrado (H09)**, sua matriz de regressao e o guia de adaptacao. A primeira execucao hospedada de H07 permanece por verificar.
+- Concluidos localmente: H01, H02, H03, H04A, H04B, H05, H06, H07, H08, **Jogo V2 pequeno integrado (H09)**, sua matriz de regressao e o guia de adaptacao. H07 verificado em e32bff4.
 - Prova Codex-first de autoria com prefab e Movement Blocking v1 fechada em fixture separada, com validacao MCP/CLI, loop e HTML gerado; interacao em browser real permanece sem verificacao nesta prova. Ver `V2_CODEX_PREFAB_AUTHORING_PROOF.md`.
 - Reavaliacao focal de autoria concluida como diagnostico: a prova atual cobre um prefab/cena por arquivo, MCP de validacao e blocking existente, sem provar repetibilidade; writer MCP nao e requisito automatico. Ver `V2_META4_AUTHORING_REASSESSMENT.md`.
 - Prova Codex-first repetivel fechada: segundo brief, skill de autoria valida e selecionada independentemente, prefab com override de solidez, MCP/CLI e loop bloqueado/livre; 961/961 testes e 13/13 cenas. Criterio de autoria da Meta 4 fechado no escopo declarativo; ver `V2_REPEATABLE_AUTHORING_PROOF.md`.
 - Matriz V2 ampliada para o corredor autorado: baseline visual, hash canonico do prefab, origem de override e movimento, com negativos de remocao do override e deslocamento do prefab; H09 preservado. Teste focal 3/3, suite/smoke 964/964 e cenas 13/13. Ver `V2_REGRESSION_MATRIX.md`.
 - Browser real do corredor verificado em 2026-10-13: cinco casos CLI/API com blocking on/off, Canvas nativo, reset/foco/pausa/WASD e zero erros/requests externos. Evidencias e limites em `V2_AUTHORING_BROWSER_VERIFICATION.md`; nenhum renderer ou baseline mudou.
-- A [publicação H08](STATE_SNAPSHOT_V1.md) agora ordena renames por destino. Próximo recorte no [handoff](CODEX_HANDOFF.md). Critérios 1 e 3 da Meta 4 seguem abertos.
+- A [publicação H08](STATE_SNAPSHOT_V1.md) agora ordena renames por destino. Próximo recorte no [handoff](CODEX_HANDOFF.md). Ver a avaliação atual em V2_META4_EXIT_AUDIT.md.
 - Integridade e contratos foram fechados antes do jogo H09; preservar o slice sem refatoracao ampla.
 - Editor-lite, particle-lite, route solving e 3D exigem necessidade demonstrada e contrato separado. A Meta 4 permanece aberta.
 
@@ -29,7 +29,7 @@ P1 significa risco alto de integridade/confianca em contratos; P2 significa defe
 | H04B | P2; reproduzido e corrigido | **Concluido — MCP Input Schema Enforcement v1**: as 44 tools validam argumentos conforme `inputSchema` antes do despacho, com `ToolInputError` estruturado. | `harden-engine-contracts` | Quatro regressoes cobrem extras/obrigatorias em todas as tools, tipos e shapes invalidos, casos validos e separacao dos reports de dominio; 922/922 testes, 8/8 cenas e smoke passaram. |
 | H05 | P2; reproduzido e corrigido | **Concluido — Audio Browser Preview Hardening Matrix v1**: AudioContext sob gesto e retomado, fallback silencioso, CSS opt-in e clock local de Sprite Animation com reset/pause. | `verify-browser-runtime` | Preview on/off, mismatch, duplicidade e combinacoes invalidas cobertos; delta HTML 3.014/3.072 bytes; exports passivos; Chrome 154 real verificou audio nativo, input/foco, canvas, imagem/fallback e reset seguido de frames; 926/926 testes, 8/8 cenas e smoke passaram. |
 | H06 | P2; reproduzido e corrigido | **Concluido — Export Asset Read Sharing v1**: Promise de leitura compartilhada por asset dentro de cada materializacao do export portatil, sem cache global ou deduplicacao de data URLs no HTML. | `profile-engine-export` | 100 sprites/um asset: 100 -> 1 leitura; 100 sprites/dois assets: 100 -> 2; falha de leitura e nova chamada cobertas; HTML 52.722 bytes/hash preservados; 929/929 testes, 8/8 cenas e smoke passaram. |
-| H07 | P2 para CI; P3 para estrutura; configurado e validado localmente | **CI Quality Gate v1**: GitHub Actions em Ubuntu 24.04/Node 24 executa `npm test` e `npm run validate:scenes` em passos separados. Sem `npm ci`: nao ha lockfile nem dependencias externas. Smoke repete a suite e fica no gate local. Lint/typecheck e extracoes exigem sub-slices com valor demonstrado. | `close-engine-slice` | YAML/estrutura verificados, 929/929 testes, 8/8 cenas e smoke (tutorial valido e 929/929) locais. Runner hospedado ainda nao executado neste checkout: conferir apos push/PR. |
+| H07 | CI concluída | Ubuntu 24.04, Node 24, skills, testes e cenas. | `close-engine-slice` | [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822) aprovada. |
 | H08 | P2; defeitos reproduzidos e corrigidos | **Save Atomicity and Locale Investigation**: payload por checksum publicado completo antes do envelope por rename; loader aceita `payloadRef` legado. `world.snapshot` usa comparacao ordinal UTF-16 em vez de `localeCompare`. | `preserve-engine-state` | Falha real na segunda escrita tornou save anterior ilegivel; teste injetado prova recuperacao apos correção. Collators `en-US`/`sv-SE` divergiam na assinatura de replay; agora coincidem. Seis regressoes novas, 935/935 testes, 8/8 cenas e smoke passaram. Limites abaixo. |
 | H09 | Gate V2; concluido localmente | **Jogo V2 pequeno integrado**: Lantern Trail inicia, joga, troca de cena, salva/carrega e exporta HTML independente. | `build-v2-game-slice` | Duas cenas estritas, menu/HUD, sprite PNG e cue sintetizado; fluxo e export equivalentes em runtime/CLI/MCP; Chrome real exercitou artefato isolado. `npm test` 943/943, cenas 10/10, smoke e browser smoke passaram. H07 hospedado segue pendente de push/PR. |
 
@@ -114,11 +114,13 @@ Medicao Windows x64/Node 24.15.0 em `tools/bench-h06-export.mjs`: wrapper em mem
 
 Gates: `node --test engine/runtime/test/export-asset-read-sharing-h06.test.mjs` e regressao de atlas/export passaram; `npm test` 929/929, `npm run validate:scenes` 8/8 e `npm run smoke` passaram. CLI/MCP reutilizam o mesmo materializer e as suites cross-interface do export mantiveram envelopes e HTML equivalentes.
 
-## Fechamento local de CI Quality Gate v1 (H07)
+## CI Quality Gate v1 (H07)
+
+A [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822) executou de ponta a ponta o job quality no SHA `e32bff4be39f401af873177e04f5322245cb18a1`. Os logs confirmam 19 skills locais e 2 de plugin, 1046 testes aprovados e 13 cenas válidas. Abaixo ficam as evidências históricas anteriores à publicação.
 
 `.github/workflows/ci.yml` roda em `push` e `pull_request` com permissao `contents: read`, `actions/checkout@v7` sem persistir credenciais e `actions/setup-node@v7` com Node 24 e cache de gerenciador desativado. Dois passos `run` sequenciais executam `npm test` e `npm run validate:scenes`; uma saida nao zero interrompe o job. O repositorio nao declara dependencias externas nem possui lockfile, logo nao ha etapa `npm ci`. `npm run smoke` valida a cena tutorial e repete `npm test`; ele permanece gate local, sem duplicar toda a suite no CI. Nao se adicionou lint/typecheck sem configuracao/beneficio demonstrados nem se extraiu CLI/MCP/renderer neste slice.
 
-Validacao local em Windows x64/Node 24.15.0: YAML analisado e comandos/ordem conferidos, `npm test` 929/929, `npm run validate:scenes` 8/8 e `npm run smoke` com tutorial valido e 929/929 testes. `git diff --check` passou. Nao houve execucao hospedada de GitHub Actions neste checkout; a primeira execucao deve ser conferida apos push/PR antes de afirmar CI remoto verde. Nenhum contrato, schema ou fixture mudou em H07.
+Antes da primeira publicação, em Windows x64/Node 24.15.0, YAML analisado e comandos/ordem conferidos, `npm test` 929/929, `npm run validate:scenes` 8/8 e `npm run smoke` com tutorial valido e 929/929 testes. `git diff --check` passou. Esses resultados locais antecedem a confirmação hospedada. Nenhum contrato, schema ou fixture mudou em H07.
 
 ## Fechamento de Save Atomicity and Locale Investigation (H08)
 
@@ -134,7 +136,7 @@ Lantern Trail percorre menu -> `trail` -> `grove` -> objetivo por steps cardinai
 
 Testes H09: oito casos novos (3 de sessao, 3 de pack/export/save e 2 cross-interface). `npm test` 943/943, `npm run validate:scenes` 10/10 e `npm run smoke` passaram em Windows/Node 24.15. `npm run smoke:h09:browser` passou no Chrome 154.0.8037.57: HTML de 20.218 bytes copiado para diretorio temporario isolado, sprite inline carregado e desenhado, transicao apos tres movimentos, save/reload/load em `grove`, conclusao apos mais dois movimentos e cues sob gestos. Nao houve erro de pagina, falha de recurso nem request externo. Cada cena tem 17 drawCalls logicas; redraw ocorre apos acao/carga de imagem, sem RAF continuo. Isto mede contagem, nao frame time. Contrato e reproducao em `docs/V2_INTEGRATED_GAME_H09.md`.
 
-A primeira execucao hospedada de H07 continua pendente ate push/PR. A matriz de regressao V2 abaixo consolida o jogo H09; a Meta 4 continua aberta.
+H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822). A matriz de regressao V2 abaixo consolida o jogo H09; a Meta 4 continua aberta.
 
 ## Fechamento da matriz de regressao V2 do Lantern Trail
 

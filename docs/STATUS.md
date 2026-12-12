@@ -8,9 +8,9 @@ O [pacote Codex](CODEX_ENGINE_INTEGRATION.md) inclui 19 skills locais, duas de p
 
 ## Histórico de entregas
 
-O [Farol Abissal](V2_REGRESSION_MATRIX.md) está jogável em `Farol-Abissal.html`. Duas cenas, conteúdo original, partida em Chrome com save e retomada e testes de regras ampliam a prova do segundo jogo. Os critérios gerais da Meta 4 permanecem em avaliação.
+[Correio da Lua](V2_REGRESSION_MATRIX.md) concluiu dez fases e 336 movimentos no Chrome. O critério 1 da Meta 4 foi demonstrado para jogos pequenos 2D com regras próprias. O critério 3 segue em avaliação. Farol Abissal e Correio da Lua compartilham a validação de rota e o empacotamento de módulos para uso offline.
 
-O [corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos no Chrome, incluindo dois exports portáteis com PNGs e restauração local. A [matriz](V2_REGRESSION_MATRIX.md) também verifica a integridade do save canônico nas duas cenas. A [reavaliação](V2_META4_EXIT_AUDIT.md) mantém os critérios 1 e 3 parciais. O [diagnóstico H08](STATE_SNAPSHOT_V1.md) reproduziu a disputa no Windows e a fila por destino passou em 30 rodadas. H07 hospedado permanece pendente.
+O [corredor](V2_AUTHORING_BROWSER_VERIFICATION.md) passou em sete casos no Chrome, incluindo dois exports portáteis com PNGs e restauração local. A [matriz](V2_REGRESSION_MATRIX.md) também verifica a integridade do save canônico nas duas cenas. O [diagnóstico H08](STATE_SNAPSHOT_V1.md) reproduziu a disputa no Windows e a fila por destino passou em 30 rodadas. H07 passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822).
 
 Atualizacao operacional (2026-10-13): pacote de skills fechado com [catalogo](ENGINE_SKILLS_PACKAGE.md) de 16 locais e bootstrap de plugin separado, no ciclo `$continue-engine-slice -> skill de dominio -> $close-engine-slice -> convite`. Fontes OpenAI/skills.sh foram consultadas sem instalar, copiar ou publicar packs externos. Estrutura/quick validator 16 locais + 1 plugin, selecao cega 24/24, tooling 68/68, `skills:next`, cenas 13/13, suite/smoke 1032/1032 e dois cenarios somente leitura passaram localmente. MCP tutorial, diff e links conferidos; limite de symlink de arquivo `EPERM` em [Engine Skills Evaluation](ENGINE_SKILLS_EVALUATION.md). Este pacote nao altera runtime, schemas, cenas ou hashes H09 nem fecha gates de produto; naquele checkpoint, corredor em navegador real e H07 hospedado estavam pendentes.
 
@@ -106,7 +106,7 @@ Neste ponto, a fundacao de gameplay por entidade e tile ja existe:
 
 1. Manter `Atlas Region Consumption v1`, `Atlas Region Binding Contract v1`, `Pathfinding Grid v1`, `Scene Composition Manifest v1`, `SceneTransitionReport v1`, `VisualRegressionBaselineReport v1`, `AssetManifestValidationReport v1`, `UI Action Semantics Lite v1`, `UI Local Screen State Lite v1`, `UI Input Step Lite v1`, `UI Explicit Input Lite v1`, `Browser UI Input Preview v1`, `Browser UI Input Preview Hardening Matrix v1` e `entity.prefab` v1 apenas em bugfix/compatibilidade.
 2. Conferir `npm run codex:progress` e retomar pelo [handoff](CODEX_HANDOFF.md). Preservar o browser do corredor e os testes de concorrência H08.
-3. Conferir a primeira execucao hospedada de H07 apos push/PR; preservar H01-H08 e seus contratos de save/replay.
+3. Preservar H01-H08 e seus contratos de save/replay.
 4. Preservar o jogo H09 e adiar editor-lite, particle-lite, route solving e 3D ate necessidade demonstrada e contrato proprio.
 
 ## Versoes de produto

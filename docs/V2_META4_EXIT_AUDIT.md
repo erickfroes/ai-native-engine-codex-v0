@@ -1,5 +1,15 @@
 # Auditoria dos criterios de saida da Meta 4
 
+## Após Correio da Lua
+
+**Critério 1 demonstrado no escopo de jogo pequeno 2D.** A [campanha](V2_REGRESSION_MATRIX.md) usa as operações de sessão V1 sem alterar o núcleo do engine. O caminho executado no navegador cobre menu, dez cenas, coleta, HUD, efeitos, salvamento, retomada, conclusão e reinício no HTML offline. As mecânicas próprias, a trilha sintetizada, a arte procedural e o empacotamento ficam no jogo. A comprovação diz respeito à produção com esse núcleo, sem generalizar o loader H09, a interface MCP ou a 2.5D.
+
+**Critério 2 preservado** pela autoria declarativa repetível. O terceiro jogo não substitui essa evidência.
+
+**Critério 3 em avaliação.** A matriz cobre os cinco domínios no conjunto dos exemplos. Separe métricas de sessões headless, quadros de navegador e inimigos na mesma cena. Resultados locais não constituem um orçamento portátil de produção.
+
+**H07 verificado.** A [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822) conferiu skills, 1046 testes e 13 cenas no Ubuntu 24.04. As referências abaixo à ausência de execução hospedada descrevem checkpoints anteriores.
+
 ## Após o teste manual do Farol Abissal
 
 O [segundo jogo integrado](V2_REGRESSION_MATRIX.md) atende à lacuna de conteúdo visual independente apontada na reavaliação anterior. O usuário confirmou funcionamento normal. As provas específicas de transição e retomada vêm do smoke de Chrome. O relato geral não permite concluir que o áudio foi ouvido ou que houve teste em dispositivo móvel físico.

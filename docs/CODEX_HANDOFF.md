@@ -7,7 +7,7 @@ Pagina de partida para humanos e Codex. A funcao deste arquivo e responder rapid
 - Versao atual: V1 Small 2D release-checkpointed.
 - Politica atual: V1 apenas bugfix, hardening e compatibilidade.
 - Meta em andamento: Meta 4 / V2 2D-2.5D indie production.
-- Slices fechados e validados localmente: H01-H08 e `Jogo V2 pequeno integrado (H09)`; H07 ainda aguarda primeira execucao hospedada apos push/PR.
+- H01–H09 validados localmente. H07 também passou na [CI de e32bff4](https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822).
 - A prioridade vem do diário e da linha de seguimento abaixo. Meta 4 continua aberta.
 - Em 2026-12-08, auditamos o [caminho V2–V6](AAA_3D_PRODUCTION_PLAN.md) e a [integração do Codex](CODEX_ENGINE_INTEGRATION.md). Há 19 skills locais, duas de plugin e 46 ferramentas MCP. Use `$review-engine-slice` para o parecer da etapa antes do fechamento.
 - Pacote operacional de skills fechado em 2026-10-13: 16 locais, selecao cega 24/24, tooling 68/68, suite/smoke 1032/1032 e cenas 13/13; evidencias em `docs/ENGINE_SKILLS_EVALUATION.md`. Contrato H09 em `docs/V2_INTEGRATED_GAME_H09.md`.
@@ -52,8 +52,8 @@ Pagina de partida para humanos e Codex. A funcao deste arquivo e responder rapid
 - [x] H05 validado: preview on/off, budget 3.014/3.072 bytes, cena divergente, eventos duplicados/nao suportados, metadata invalida, conflito com Audio Lite e export portatil passivo; Chrome 154 real confirmou audio nativo, foco/input/canvas, imagem carregada/fallback e reset seguido de frames. `npm test` 926/926, cenas 8/8 e `npm run smoke` passaram. Ver `docs/BROWSER_AUDIO_PREVIEW_V1.md` e `tools/browser-h05-smoke.mjs`.
 - [x] H06 implementado: `materializePortableExportAssetSrcV2` guarda a Promise no Map local antes de aguardar a leitura; cada asset textual e lido uma vez por materializacao, sem alterar o HTML nem criar cache global.
 - [x] H06 validado: regressao falhou antes (100/1 e 100/2 leituras) e passou depois (1 e 2); arquivo ausente, nova chamada e `data:` URL cobertos. Benchmark Node 24.15/Windows: 100/1 mediana 4,374 -> 0,296 ms no materializer; HTML 52.722 bytes e SHA-256 `a196b015d2bc064da553343e69cde4f393c27f4a55adf922295b67c9f2dc9134` preservados. `npm test` 929/929, cenas 8/8 e smoke passaram. Ver `tools/bench-h06-export.mjs`.
-- [x] H07 configurado: `.github/workflows/ci.yml` executa `npm test` e `npm run validate:scenes` em passos sequenciais no Ubuntu 24.04 com Node 24, em push e pull request, com permissao `contents: read`. Nao ha dependencias externas nem lockfile; por isso nao ha `npm ci`. `npm run smoke` permanece gate local, pois repete `npm test` e valida a cena tutorial ja coberta por `validate:scenes`.
-- [x] H07 validado localmente: YAML e comandos verificados; `npm test` 929/929, `npm run validate:scenes` 8/8 e `npm run smoke` (tutorial valido e 929/929 testes) passaram. A primeira execucao do workflow em runner GitHub ainda nao ocorreu neste checkout; conferir o resultado apos push/PR antes de afirmar CI hospedado verde.
+- [x] H07 configurado: `.github/workflows/ci.yml` executa `npm run validate:skills`, `npm test` e `npm run validate:scenes` em passos sequenciais no Ubuntu 24.04 com Node 24, em push e pull request, com permissao `contents: read`. Nao ha dependencias externas nem lockfile; por isso nao ha `npm ci`. `npm run smoke` permanece gate local, pois repete `npm test` e valida a cena tutorial ja coberta por `validate:scenes`.
+- [x] H07 validado localmente: YAML e comandos verificados; `npm test` 929/929, `npm run validate:scenes` 8/8 e `npm run smoke` (tutorial valido e 929/929 testes) passaram. A primeira execução hospedada posterior está no diário.
 - [x] H08 reproduzido e corrigido: uma falha na segunda escrita de save deixava payload B sob envelope A e o load falhava por checksum; payload por checksum e publicacao do envelope por rename preservam A ate o commit. O loader aceita o nome legado. `localeCompare` alterava ordem do `world.snapshot` e assinatura de replay sob collators `en-US`/`sv-SE`; a ordem agora e ordinal UTF-16.
 - [x] H08 validado: seis testes novos cobrem falha de publicacao com save anterior, primeira gravacao, falha do payload, gravacoes concorrentes, leitura legada e assinatura entre collators; testes focados 38/38, `npm test` 935/935, cenas 8/8 e smoke com tutorial valido e 935/935 passaram. Hashes historicos com IDs Unicode/pontuacao podem mudar; demais usos de `localeCompare` em render/relatorios nao foram alterados.
 - [x] H09 implementado: Lantern Trail tem manifesto versionado, duas cenas estritas, transicao e objetivo operacionais, menu/HUD, PNG inline, cue sintetizado sob gesto, estado convertido a StateSnapshot v1, Savegame v1 canonico no CLI e HTML portatil opt-in.
@@ -85,7 +85,7 @@ Catalogo/documentacao ampliados para 16 skills locais em `.agents/skills`, mante
 
 - [x] Continuidade documental usa `$continue-engine-slice -> skill de dominio -> $close-engine-slice -> convite`, preservando, naquele checkpoint, a prioridade de verificar o browser do corredor.
 - [x] Pacote operacional validado: estrutura/quick validator 16 locais + 1 plugin, selecao cega 24/24, tooling 68/68, `skills:next`, cenas 13/13, suite/smoke 1032/1032 e dois cenarios somente leitura por avaliador independente. MCP tutorial stdio validou antes da edicao; diff e links conferidos. [Engine Skills Evaluation](ENGINE_SKILLS_EVALUATION.md) registra o limite de symlink de arquivo `EPERM` e separa estes resultados dos historicos.
-- [ ] Criterios 1/3 da Meta 4 e H07 hospedado continuam pendentes. O pacote operacional nao alterou runtime, schemas, cenas ou hashes H09 nem verificou o browser; a evidencia posterior do corredor esta abaixo.
+- Naquele checkpoint os critérios 1 e 3 e H07 hospedado estavam pendentes. O pacote operacional nao alterou runtime, schemas, cenas ou hashes H09 nem verificou o browser; a evidencia posterior do corredor esta abaixo.
 
 ## Fechamento do browser do corredor (2026-10-13)
 
@@ -133,19 +133,26 @@ Antes deste registro, 699 arquivos, 3791926 bytes sem .git e 19617 linhas MJS fo
 {"id":"FAROL","state":"IN_PROGRESS","proof":"Recife das Brasas e Fenda Azul validados por validate_scene e strict via MCP. validate_asset_manifest aprovou dois PNGs originais."}
 {"id":"FAROL","state":"VALIDATING","proof":"Três testes de regras e save, Chrome 157 concluiu em 40 movimentos com retomada no 21 e toque emulado. Corredor 7/7 após compartilhar CDP.","resources":"orquestrador e worker de QA, perfis e saves em os.tmpdir engine-farol-test-*, engine-farol-preview-*, engine-farol-browser-* e engine-authoring-browser-*. Remoção ao fim dos testes. Farol-Abissal.html é entrega permanente."}
 {"id":"FAROL","state":"DONE","proof":"npm run smoke 1046/1046 e tutorial válido, validate:scenes 13/13. Farol-Abissal.html autocontido, 6692598 bytes. Evidências em V2_REGRESSION_MATRIX.md."}
+{"id":"H07","state":"READY","proof":"Usuário autorizou commit e push em main. Publicado e32bff4be39f401af873177e04f5322245cb18a1."}
+{"id":"H07","state":"IN_PROGRESS","proof":"GitHub Actions iniciou run 49014197822 por push no SHA publicado."}
+{"id":"H07","state":"VALIDATING","proof":"Job quality Ubuntu 24.04 e Node 24, conferidos SHA e todos os passos."}
+{"id":"H07","state":"DONE","proof":"https://github.com/erickfroes/ai-native-engine-codex-v0/actions/runs/49014197822 success. Logs 19 skills locais, 2 plugin, 1046/1046 e 13/13 cenas."}
+{"id":"LUA","state":"READY","owner":"orquestrador","priority":7,"needs":["FAROL","H07"],"acceptance":"Terceiro jogo com dez fases, IA, inventário, áudio, retomada e medidas de carga e export."}
+{"id":"LUA","state":"IN_PROGRESS","proof":"Sessão V1 reutilizada diretamente, preservando loader H09. Manifesto aprovado via MCP. Escopo e contratos em V2_REGRESSION_MATRIX.md."}
+{"id":"LUA","state":"VALIDATING","proof":"Chrome 157 completou 336 movimentos e 30 campanhas adicionais, falha de armazenamento, restauração após dano, sino e troca de fase. 500 sessões headless. Farol passou após extração de helpers.","resources":"Orquestrador e QA, perfis e saves engine-lua-browser-*, engine-lua-preview-* e engine-farol-* em os.tmpdir removidos ao fim de cada execução. HTMLs entregáveis permanentes."}
+{"id":"LUA","state":"DONE","proof":"npm run smoke 1050/1050 e tutorial válido, validate:scenes 13/13, validate:skills 19 locais + 2 plugin. 30 campanhas extras e 10080 passos no Chrome. SHA-256 do HTML em V2_REGRESSION_MATRIX.md."}
+{"id":"M4-ESCALA","state":"READY","owner":"orquestrador","priority":8,"needs":["LUA"],"acceptance":"Medir carga no mesmo mundo com entidades de gameplay, verificar determinismo e recuperação e decidir o critério 3 com a matriz completa."}
 ```
 
 ## Linha de seguimento recomendada
 
-### `H07 Conferir a primeira execução hospedada quando disponível`
+### `M4-ESCALA Verificar entidades ativas no mesmo mundo`
 
-Não há tarefa READY neste checkpoint. H07 está DEFERRED até haver push ou PR autorizado e execução de CI associada à revisão pertinente. Quando disponível, registre a evidência para mudar H07 para READY. Confira SHA, jobs e gates do workflow antes de concluir. Não publique para obter essa prova.
-
-O usuário testou o [Farol Abissal](V2_REGRESSION_MATRIX.md) e confirmou funcionamento normal. A [avaliação após o teste](V2_META4_EXIT_AUDIT.md) registra a prova de conteúdo independente e os limites de reutilização e escala. O relato complementa FAROL sem reabrir a tarefa. Preserve os baselines e a autoria declarativa já comprovada. Não ampliar H09 nem avançar para 3D por inferência.
+Use a [matriz V2](V2_REGRESSION_MATRIX.md) como ponto de partida. Separe sessões independentes, efeitos visuais e entidades de gameplay. Exercite 100 e 500 entidades no mesmo mundo com capacidades existentes, verifique estado, restauração e repetibilidade e documente os limites. Confronte o conjunto com o critério 3, sem promover V3 antes dos pré-requisitos do roadmap.
 
 ## Pendências externas e compatibilidade
 
-A primeira execucao hospedada de H07 deve ser conferida apos push/PR. H08 preserva o savegame v1 e registra limites de durabilidade e locale abaixo.
+A primeira execução hospedada de H07 foi verificada no SHA e32bff4. H08 preserva o savegame v1 e registra limites de durabilidade e locale abaixo.
 
 Compatibilidade H01: payloads comuns preservam bytes/checksum; chaves especiais antes perdidas agora participam do hash. Saves antigos que ja descartaram a chave carregam se o checksum for valido, sem recuperar o dado perdido. Payload que conserva a chave com checksum antigo incorreto e rejeitado. A correcao usa `Object.fromEntries` em tres pontos de copia/serializacao de `canonical-json.mjs` e `state-model-v1.mjs`, sem mudar os formatos V1.
 
